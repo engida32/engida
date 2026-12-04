@@ -106,6 +106,7 @@ describe("production build", () => {
       const html = readFileSync(join(out, file), "utf8");
       expect(html, file).toContain("noindex");
       expect(html, file).not.toContain("index, follow");
+      expect((html.match(/<meta name="robots"/g) ?? []).length, file).toBe(1);
     }
     for (const file of indexableHtmlFiles) {
       expect(readFileSync(join(out, file), "utf8"), file).not.toContain("noindex");
