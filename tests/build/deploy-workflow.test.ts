@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 const workflow = readFileSync(".github/workflows/deploy.yml", "utf8");
+const htaccess = readFileSync("deploy/webdav/.htaccess", "utf8");
 const packageJson = JSON.parse(readFileSync("package.json", "utf8")) as {
   scripts: Record<string, string>;
 };
@@ -50,6 +51,12 @@ describe("deployment pipeline", () => {
     expect(workflow).toContain(
       "actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0",
     );
+  });
+
+  it("ships web-server rules without cPanel PHP settings", () => {
+    expect(htaccess).not.toMatch(/cPanel|php_value|php_flag|lsapi_module/);
+    expect(htaccess).toContain("Options -Indexes");
+    expect(htaccess).toContain("ErrorDocument 404 /404.html");
   });
 
   it("deploys Pages before WebDAV and verifies the public domains", () => {
