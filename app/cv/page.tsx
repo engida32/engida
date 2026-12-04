@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { JsonLd } from "@/components/site/JsonLd";
 import { assetPath } from "@/lib/asset-path";
+import { cvJsonLd } from "@/lib/jsonld";
 import { pageMetadata } from "@/lib/seo";
 import { basePath } from "@/lib/site";
 import { cv } from "@/content/cv";
@@ -10,7 +12,7 @@ import { projects } from "@/content/projects";
 export const metadata: Metadata = pageMetadata({
   title: "CV",
   description:
-    "Curriculum vitae for Engida Lishan, a full-stack engineer in Addis Ababa working on commerce, fintech, and AI products.",
+    "Curriculum vitae for Engida Lishan, a full-stack software engineer in Addis Ababa working on commerce, fintech, and AI-enabled products.",
   path: "/cv/",
   type: "profile",
 });
@@ -18,6 +20,7 @@ export const metadata: Metadata = pageMetadata({
 export default function CvPage() {
   return (
     <div className="shell section pt-10">
+      <JsonLd data={cvJsonLd()} />
       <header>
         <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-site-accent">
           {profile.name}

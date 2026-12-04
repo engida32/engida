@@ -11,6 +11,11 @@ import { XMark } from "@/components/site/XMark";
 import { profile } from "@/content/profile";
 import { assetPath } from "@/lib/asset-path";
 
+const avatarSrcSet = [
+  `${assetPath("/images/engida-lishan-avatar-160.webp")} 160w`,
+  `${assetPath("/images/engida-lishan-avatar-320.webp")} 320w`,
+].join(", ");
+
 const facts = [
   {
     label: "Open to",
@@ -49,7 +54,21 @@ export function ProfileRail() {
       className="site-rail border border-site-border bg-site-surface p-5"
     >
       <div className="rail-header">
-        <p className="rail-eyebrow">Profile</p>
+        <div className="rail-identity">
+          <picture className="rail-avatar">
+            <source type="image/webp" srcSet={avatarSrcSet} sizes="40px" />
+            <img
+              src={assetPath(profile.images.avatar)}
+              alt=""
+              aria-hidden="true"
+              width={40}
+              height={40}
+              loading="lazy"
+              decoding="async"
+            />
+          </picture>
+          <p className="rail-eyebrow">Profile</p>
+        </div>
         <span className="rail-available">
           <span className="rail-available-dot" aria-hidden="true" />
           Available

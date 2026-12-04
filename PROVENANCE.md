@@ -5,7 +5,8 @@ Every public claim maps to a source file and date. Values without a source stay 
 | Claim | Value | Source | Source date | Notes |
 |---|---|---|---|---|
 | Name, email, location | Engida Lishan, engida32lishan@gmail.com, Addis Ababa | CV source | 2026-10-18 | Email only; no phone on the site |
-| Headline | I build full-stack products and the systems that release and evaluate AI agents | User instruction 2026-11-11; CV source | 2026-11-11 | Wording tightened; same full-stack and AI agent platform scope; senior title appears in the availability line |
+| Headline | I build full-stack products and AI-enabled systems | User instruction 2026-12-04; CV source | 2026-12-04 | Homepage heading updated to the approved professional identity; scope remains full-stack product and AI systems work |
+| Profile image | /images/engida-lishan-profile.webp, /images/engida-lishan-profile.jpg, /images/engida-lishan-avatar.webp, /images/engida-lishan-og-1200x630.jpg, /images/engida-lishan-og-1200x630.webp | User-supplied SEO package, 2026-12-04 | 2026-12-04 | Supplied assets only; responsive WebP variants are generated from these files; the social banner is not used as the portrait |
 | Availability | Open to Senior Full-Stack Developer, AI Engineer, and AI platform roles; remote or Addis Ababa | CV profile source; user instruction 2026-11-11 | 2026-11-11 | Target titles expanded to full-stack, AI engineering, and AI platform roles |
 | Supporting line | Since 2019: fintech, commerce, and AI products | CV source; user instruction 2026-11-11 | 2026-11-11 | Start date from the 2F Capital role; the release-gates idea lives in the profile rail Focus as AI agent release and evaluation systems |
 | Profile rail stack | TypeScript, React, Next.js, Node.js; Python, FastAPI, Postgres, pgvector, GCP | CV source, skills lines cv.md:84-86 | 2026-11-19 | Node.js and GCP were missing from the rail; both are in the CV skills block |

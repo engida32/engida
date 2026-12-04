@@ -300,6 +300,31 @@ a {
   gap: 12px;
 }
 
+.rail-identity {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 10px;
+}
+
+.rail-avatar {
+  display: block;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  overflow: hidden;
+  border: 1px solid var(--site-border);
+  border-radius: 999px;
+  background: var(--site-surface);
+}
+
+.rail-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 .rail-eyebrow {
   color: var(--site-accent);
   font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
@@ -1108,6 +1133,48 @@ a {
   align-items: stretch;
   gap: 12px;
   margin-top: 36px;
+}
+
+.hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+}
+
+.hero-copy {
+  min-width: 0;
+}
+
+.hero-portrait {
+  width: min(100%, 180px);
+  margin: 0;
+}
+
+.hero-portrait picture,
+.hero-portrait img {
+  display: block;
+  width: 100%;
+}
+
+.hero-portrait img {
+  height: auto;
+  aspect-ratio: 3 / 4;
+  border: 1px solid var(--site-border);
+  background: var(--site-surface);
+  object-fit: cover;
+}
+
+@media (min-width: 720px) {
+  .hero-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(180px, 240px);
+    align-items: start;
+    gap: 32px;
+  }
+
+  .hero-portrait {
+    width: 100%;
+    justify-self: end;
+  }
 }
 
 .hero-cta {

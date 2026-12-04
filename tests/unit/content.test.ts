@@ -144,6 +144,32 @@ describe("content integrity", () => {
     }
   });
 
+  it("publishes the supplied profile images from provenance and disk", () => {
+    const provenance = readFileSync("PROVENANCE.md", "utf8");
+    const sourceImages = [
+      profile.images.portrait,
+      profile.images.portraitJpg,
+      profile.images.avatar,
+      profile.images.og,
+      profile.images.ogWebp,
+    ];
+    const variants = [
+      "/images/engida-lishan-profile-480.webp",
+      "/images/engida-lishan-profile-720.webp",
+      "/images/engida-lishan-profile-960.webp",
+      "/images/engida-lishan-avatar-160.webp",
+      "/images/engida-lishan-avatar-320.webp",
+    ];
+
+    for (const src of sourceImages) {
+      expect(existsSync(`public${src}`), src).toBe(true);
+      expect(provenance, src).toContain(src);
+    }
+    for (const src of variants) {
+      expect(existsSync(`public${src}`), src).toBe(true);
+    }
+  });
+
   it("keeps unsupported and private-source claims out", () => {
     const all = JSON.stringify({ clients, projects, caseStudies });
     const provenance = readFileSync("PROVENANCE.md", "utf8");

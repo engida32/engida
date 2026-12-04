@@ -1,21 +1,25 @@
 import type { Metadata } from "next";
 import { CopyEmail } from "@/components/site/CopyEmail";
+import { JsonLd } from "@/components/site/JsonLd";
 import { Reveal } from "@/components/site/Reveal";
 import { about } from "@/content/about";
 import { profile } from "@/content/profile";
+import { aboutJsonLd } from "@/lib/jsonld";
 import { pageMetadata } from "@/lib/seo";
 import { basePath } from "@/lib/site";
 
 export const metadata: Metadata = pageMetadata({
   title: "About",
   description:
-    "About Engida Lishan, a full-stack engineer in Addis Ababa who builds commerce, fintech, and AI products.",
+    "About Engida Lishan, a full-stack software engineer in Addis Ababa building commerce, fintech, and AI-enabled products.",
   path: "/about/",
+  type: "profile",
 });
 
 export default function AboutPage() {
   return (
     <div className="shell section pt-10">
+      <JsonLd data={aboutJsonLd()} />
       <div>
         <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-site-accent">
           {profile.name}

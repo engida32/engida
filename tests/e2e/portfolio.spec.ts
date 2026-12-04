@@ -51,6 +51,57 @@ test("profile rail carries facts and contact links", async ({ page }) => {
   await expect(rail.getByRole("button", { name: "Copy email address" })).toBeVisible();
 });
 
+test("home metadata names the engineer and shares the new social image", async ({ page }) => {
+  await page.goto("/");
+
+  await expect(page).toHaveTitle(
+    "Engida Lishan | Full-Stack Software Engineer & AI Systems",
+  );
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+    "content",
+    /Engida Lishan is a software engineer building full-stack products/,
+  );
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+    "content",
+    "https://engida.devs.et/images/engida-lishan-og-1200x630.jpg",
+  );
+  await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute(
+    "content",
+    "https://engida.devs.et/images/engida-lishan-og-1200x630.jpg",
+  );
+});
+
+test("home hero portrait and rail avatar render with stable dimensions", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 1000 });
+  await page.goto("/");
+
+  const portrait = page.locator("[data-hero-portrait] img");
+  await expect(portrait).toBeVisible();
+  await expect(portrait).toHaveAttribute(
+    "alt",
+    "Portrait of Engida Lishan, software engineer.",
+  );
+  await expect(portrait).toHaveAttribute("loading", "eager");
+  await expect(portrait).toHaveAttribute("fetchpriority", "high");
+  await expect(portrait).toHaveAttribute("width", "1200");
+  await expect(portrait).toHaveAttribute("height", "1600");
+  await expect
+    .poll(() => portrait.evaluate((image) => (image as HTMLImageElement).naturalWidth))
+    .toBeGreaterThan(0);
+
+  const portraitBox = await portrait.boundingBox();
+  expect(portraitBox).not.toBeNull();
+  expect(portraitBox!.width / portraitBox!.height).toBeCloseTo(1200 / 1600, 1);
+
+  const avatar = page.locator(".rail-avatar img");
+  await expect(avatar).toBeVisible();
+  await expect(avatar).toHaveAttribute("alt", "");
+  await expect(avatar).toHaveAttribute("aria-hidden", "true");
+  await expect
+    .poll(() => avatar.evaluate((image) => (image as HTMLImageElement).naturalWidth))
+    .toBeGreaterThan(0);
+});
+
 test("header reserves space for nav cues and marks the current page", async ({ page }) => {
   await page.goto("/");
   const nav = page.getByRole("navigation", { name: "Primary" });

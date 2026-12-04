@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { caseStudyBySlug } from "@/content/case-studies";
 
 const out = join(process.cwd(), "out");
 const site = "https://engida.devs.et";
@@ -75,8 +76,36 @@ describe("production build", () => {
     for (const slug of cases) expect(existsSync(join(out, "work", slug, "index.html"))).toBe(true);
     expect(readFileSync(join(out, "CNAME"), "utf8").trim()).toBe("engida.is-a.dev");
 
+    for (const file of [
+      "images/engida-lishan-profile.webp",
+      "images/engida-lishan-profile.jpg",
+      "images/engida-lishan-profile-480.webp",
+      "images/engida-lishan-profile-720.webp",
+      "images/engida-lishan-profile-960.webp",
+      "images/engida-lishan-avatar.webp",
+      "images/engida-lishan-avatar-160.webp",
+      "images/engida-lishan-avatar-320.webp",
+      "images/engida-lishan-og-1200x630.jpg",
+      "images/engida-lishan-og-1200x630.webp",
+    ]) {
+      expect(existsSync(join(out, file)), file).toBe(true);
+    }
+
     const home = readFileSync(join(out, "index.html"), "utf8");
     expect(home).toContain('href="https://engida.devs.et/favicon.ico"');
+    expect(home).toMatch(
+      /<title>Engida Lishan \| Full-Stack Software Engineer (?:&amp;|&) AI Systems<\/title>/,
+    );
+    expect(home).toContain(
+      "Engida Lishan is a software engineer building full-stack products, commerce platforms, and AI-enabled systems.",
+    );
+    expect(home).toContain(
+      'content="https://engida.devs.et/images/engida-lishan-og-1200x630.jpg"',
+    );
+    expect(home).toContain('property="og:image:width" content="1200"');
+    expect(home).toContain('property="og:image:height" content="630"');
+    expect(home).toContain('name="twitter:site" content="@morganfreak32"');
+    expect(home).not.toContain("/og.png");
   });
 
   it("uses the final domain in every canonical", () => {
@@ -134,13 +163,32 @@ describe("production build", () => {
     expect(homeBlocks).toHaveLength(1);
 
     const homeNodes = graphNodes(homeBlocks[0]);
-    expect(nodesOfType(homeNodes, "Person")).toHaveLength(1);
+    const people = nodesOfType(homeNodes, "Person");
+    expect(people).toHaveLength(1);
+    expect(people[0]).toMatchObject({
+      image: `${site}/images/engida-lishan-profile.webp`,
+      jobTitle: "Full-Stack Software Engineer",
+      sameAs: [
+        "https://github.com/engida32",
+        "https://www.linkedin.com/in/engida/",
+        "https://x.com/morganfreak32",
+      ],
+    });
     expect(nodesOfType(homeNodes, "WebSite")).toHaveLength(1);
+
+    const profilePages = nodesOfType(homeNodes, "ProfilePage");
+    expect(profilePages).toHaveLength(1);
+    expect(profilePages[0]).toMatchObject({
+      "@id": `${site}/#profilepage`,
+      url: `${site}/`,
+      mainEntity: { "@id": `${site}/#person` },
+      about: { "@id": `${site}/#person` },
+    });
 
     const works = nodesOfType(homeNodes, "CreativeWork");
     expect(works).toHaveLength(cases.length);
 
-    for (const node of [...nodesOfType(homeNodes, "Person"), ...nodesOfType(homeNodes, "WebSite"), ...works]) {
+    for (const node of [...people, ...nodesOfType(homeNodes, "WebSite"), ...works]) {
       expect(node.url, JSON.stringify(node)).toMatch(/^https:\/\/engida\.devs\.et\//);
     }
     for (const slug of cases) {
@@ -153,6 +201,60 @@ describe("production build", () => {
       expect(work.dateCreated, String(work.url)).toMatch(/^\d{4}$/);
     }
     expect(JSON.stringify(homeBlocks[0])).not.toMatch(/localhost|github\.io/);
+  });
+
+  it("gives every indexable page a unique title and description", () => {
+    const files = [
+      "index.html",
+      "about/index.html",
+      "cv/index.html",
+      ...cases.map((slug) => `work/${slug}/index.html`),
+    ];
+    const titles = new Set<string>();
+    const descriptions = new Set<string>();
+
+    for (const file of files) {
+      const html = readFileSync(join(out, file), "utf8");
+      const title = html.match(/<title>(.*?)<\/title>/)?.[1];
+      const description = html.match(/<meta name="description" content="([^"]*)"/)?.[1];
+      expect(title, file).toBeTruthy();
+      expect(description, file).toBeTruthy();
+      expect(html, file).toContain(
+        'content="https://engida.devs.et/images/engida-lishan-og-1200x630.jpg"',
+      );
+      expect(html, file).toContain('property="og:image:width" content="1200"');
+      expect(html, file).toContain('property="og:image:height" content="630"');
+      expect(html, file).not.toContain("/og.png");
+      titles.add(title!);
+      descriptions.add(description!);
+    }
+
+    expect(titles.size).toBe(files.length);
+    expect(descriptions.size).toBe(files.length);
+  });
+
+  it("ships ProfilePage structured data on About and CV", () => {
+    for (const [file, path, name] of [
+      ["about/index.html", "/about/", "About Engida Lishan"],
+      ["cv/index.html", "/cv/", "Engida Lishan CV"],
+    ] as const) {
+      const pageBlocks = blocks(join(out, file));
+      expect(pageBlocks, file).toHaveLength(1);
+
+      const nodes = graphNodes(pageBlocks[0]);
+      expect(nodesOfType(nodes, "Person"), file).toHaveLength(1);
+      expect(nodesOfType(nodes, "WebSite"), file).toHaveLength(1);
+
+      const profilePages = nodesOfType(nodes, "ProfilePage");
+      expect(profilePages, file).toHaveLength(1);
+      expect(profilePages[0], file).toMatchObject({
+        "@id": `${site}${path}#profilepage`,
+        url: `${site}${path}`,
+        name,
+        mainEntity: { "@id": `${site}/#person` },
+        about: { "@id": `${site}/#person` },
+      });
+    }
   });
 
   it("ships exact case-study structured data and no commerce nodes", () => {
@@ -184,6 +286,18 @@ describe("production build", () => {
       expect(work?.creator).toEqual({ "@id": `${site}/#person` });
       expect(work?.isPartOf).toEqual({ "@id": `${site}/#website` });
       expect(work?.dateCreated, file).toMatch(/^\d{4}$/);
+
+      const study = caseStudyBySlug(slug);
+      expect(study, slug).toBeDefined();
+      if (study?.hero) {
+        expect(work?.image, file).toMatchObject({
+          "@type": "ImageObject",
+          url: `${site}${study.hero.src}`,
+          width: study.hero.width,
+          height: study.hero.height,
+          caption: study.hero.caption,
+        });
+      }
       expect(JSON.stringify(pageBlocks[0])).not.toMatch(/localhost|github\.io/);
     }
   });

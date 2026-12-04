@@ -12,8 +12,8 @@ function personNode() {
     "@id": personId,
     name: profile.name,
     url: absoluteUrl("/"),
-    image: absoluteUrl("/og.png"),
-    jobTitle: "Full-stack engineer",
+    image: absoluteUrl(profile.images.portrait),
+    jobTitle: profile.jobTitle,
     description: profile.headline,
     address: { "@type": "PostalAddress", addressLocality: "Addis Ababa", addressCountry: "ET" },
     email: `mailto:${profile.email}`,
@@ -37,8 +37,22 @@ function websiteNode() {
   };
 }
 
-function workNode(study: CaseStudy) {
+function profilePageNode(path: string, name: string) {
+  const url = absoluteUrl(path);
   return {
+    "@type": "ProfilePage",
+    "@id": `${url}#profilepage`,
+    url,
+    name,
+    inLanguage: "en",
+    isPartOf: { "@id": siteId },
+    mainEntity: { "@id": personId },
+    about: { "@id": personId },
+  };
+}
+
+function workNode(study: CaseStudy) {
+  const node = {
     "@type": "CreativeWork",
     name: study.title,
     description: study.summary,
@@ -48,12 +62,52 @@ function workNode(study: CaseStudy) {
     keywords: study.stack.join(", "),
     isPartOf: { "@id": siteId },
   };
+
+  if (!study.hero) return node;
+
+  return {
+    ...node,
+    image: {
+      "@type": "ImageObject",
+      url: absoluteUrl(study.hero.src),
+      width: study.hero.width,
+      height: study.hero.height,
+      caption: study.hero.caption,
+    },
+  };
 }
 
 export function homeJsonLd() {
   return {
     "@context": "https://schema.org",
-    "@graph": [personNode(), websiteNode(), ...caseStudies.map(workNode)],
+    "@graph": [
+      personNode(),
+      websiteNode(),
+      profilePageNode("/", profile.seoTitle),
+      ...caseStudies.map(workNode),
+    ],
+  };
+}
+
+export function aboutJsonLd() {
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      personNode(),
+      websiteNode(),
+      profilePageNode("/about/", `About ${profile.name}`),
+    ],
+  };
+}
+
+export function cvJsonLd() {
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      personNode(),
+      websiteNode(),
+      profilePageNode("/cv/", `${profile.name} CV`),
+    ],
   };
 }
 
