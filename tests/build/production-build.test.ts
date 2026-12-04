@@ -71,8 +71,12 @@ describe("production build", () => {
     expect(existsSync(join(out, "about", "index.html"))).toBe(true);
     expect(existsSync(join(out, "cv", "index.html"))).toBe(true);
     expect(existsSync(join(out, "404.html"))).toBe(true);
+    expect(existsSync(join(out, "favicon.ico"))).toBe(true);
     for (const slug of cases) expect(existsSync(join(out, "work", slug, "index.html"))).toBe(true);
     expect(readFileSync(join(out, "CNAME"), "utf8").trim()).toBe("engida.is-a.dev");
+
+    const home = readFileSync(join(out, "index.html"), "utf8");
+    expect(home).toContain('href="https://engida.devs.et/favicon.ico"');
   });
 
   it("uses the final domain in every canonical", () => {

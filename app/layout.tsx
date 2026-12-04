@@ -56,8 +56,11 @@ export const metadata: Metadata = {
   },
   robots: allowIndexing() ? undefined : { index: false, follow: false },
   icons: {
-    icon: [{ url: absoluteUrl("/favicon.png"), type: "image/png" }],
-    shortcut: absoluteUrl("/favicon.png"),
+    icon: [
+      { url: absoluteUrl("/favicon.ico"), type: "image/x-icon" },
+      { url: absoluteUrl("/favicon.png"), type: "image/png", sizes: "512x512" },
+    ],
+    shortcut: absoluteUrl("/favicon.ico"),
     apple: absoluteUrl("/favicon.png"),
   },
   verification: {
