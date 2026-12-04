@@ -15,6 +15,7 @@ Every public claim maps to a source file and date. Values without a source stay 
 | GitHub and LinkedIn | github.com/engida32, linkedin.com/in/engida | CV profile source | 2026-10-18 | Profile links |
 | X handle | x.com/morganfreak32 | User confirmation | 2026-10-28 | User-supplied handle |
 | CV path | /cv/engida-lishan-cv.pdf | Internal planning note; CV build source | 2026-11-11 | Replaced with a sanitized copy on 2026-11-11; pdftotext confirms the phone is absent and the contact line is current. |
+| CV HTML page | Professional summary, education, and skills | CV source; /cv/engida-lishan-cv.pdf | 2026-12-04 | Accessible HTML alternative; the PDF remains available from the same page. |
 | Turing role | Full-Stack Developer and AI Engineer, Nov 2024 to Present | CV source; user instruction 2026-11-11 | 2026-11-11 | Client names omitted |
 | Platform: Turing agent platform | Internal platform for releasing and evaluating browser-based agent environments | Private work repository, ui-gym-platform at 177d343; Private work repository, ots-documentation at f8b3265 | 2026-10-25 | User confirmed the Turing commit identity covers this work; platform was a team effort |
 | Turing platform role | Full-stack and AI engineering: release flows, task and assertion tooling, evaluation screens, access management, client variants | User confirmation 2026-10-25; Private work repository, ui-gym-platform at 177d343 | 2026-10-25 | Scope is user-supplied; system facts from private work repositories |

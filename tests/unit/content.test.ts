@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { about } from "@/content/about";
 import { caseStudies, caseStudyBySlug } from "@/content/case-studies";
 import { clients } from "@/content/clients";
+import { cv } from "@/content/cv";
 import { experience } from "@/content/experience";
 import { platforms } from "@/content/platforms";
 import { profile } from "@/content/profile";
@@ -210,6 +211,12 @@ describe("approved content", () => {
 
   it("points cvPath at the sanitized cv", () => {
     expect(profile.cvPath).toBe("/cv/engida-lishan-cv.pdf");
+  });
+
+  it("publishes the CV education and skills without a phone number", () => {
+    expect(cv.education.school).toBe("Adama Science and Technology University");
+    expect(cv.skillGroups.length).toBeGreaterThan(0);
+    expect(JSON.stringify(cv)).not.toMatch(/\+251|932433954/);
   });
 
   it("ships a CV without the phone number", () => {

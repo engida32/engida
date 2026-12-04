@@ -66,9 +66,10 @@ const htmlFiles = existsSync(out)
   : [];
 
 describe("production build", () => {
-  it("emits the home page, about page, eight case studies, 404, and CNAME", () => {
+  it("emits the home page, about page, CV page, eight case studies, 404, and CNAME", () => {
     expect(existsSync(join(out, "index.html"))).toBe(true);
     expect(existsSync(join(out, "about", "index.html"))).toBe(true);
+    expect(existsSync(join(out, "cv", "index.html"))).toBe(true);
     expect(existsSync(join(out, "404.html"))).toBe(true);
     for (const slug of cases) expect(existsSync(join(out, "work", slug, "index.html"))).toBe(true);
     expect(readFileSync(join(out, "CNAME"), "utf8").trim()).toBe("engida.is-a.dev");
@@ -90,6 +91,7 @@ describe("production build", () => {
     const indexableHtmlFiles = [
       "index.html",
       "about/index.html",
+      "cv/index.html",
       ...cases.map((slug) => `work/${slug}/index.html`),
     ];
     const notFoundFiles = ["404.html", "404/index.html", "_not-found/index.html"].filter((file) =>
@@ -106,11 +108,12 @@ describe("production build", () => {
     }
   });
 
-  it("ships a ten-URL sitemap and an allowing robots file", () => {
+  it("ships an eleven-URL sitemap and an allowing robots file", () => {
     const sitemap = readFileSync(join(out, "sitemap.xml"), "utf8");
-    expect((sitemap.match(/<url>/g) ?? []).length).toBe(10);
+    expect((sitemap.match(/<url>/g) ?? []).length).toBe(11);
     expect(sitemap).toContain("https://engida.devs.et/");
     expect(sitemap).toContain("https://engida.devs.et/about/");
+    expect(sitemap).toContain("https://engida.devs.et/cv/");
     expect(sitemap).not.toContain("github.io");
     expect(sitemap).not.toContain("localhost");
     expect(sitemap).not.toContain("<lastmod>");

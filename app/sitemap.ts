@@ -17,6 +17,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 0.8,
     },
+    {
+      url: absoluteUrl("/cv/"),
+      changeFrequency: "monthly",
+      priority: 0.7,
+    },
     ...caseStudies.map((study) => ({
       url: absoluteUrl(`/work/${study.slug}/`),
       changeFrequency: "yearly" as const,

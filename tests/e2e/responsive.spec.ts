@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 
 const homeWidths = [320, 375, 768, 1024, 1440];
 const compactRoutes = [
+  "/cv/",
   "/work/bellboy/",
   "/work/turing-agent-platform/",
   "/work/che/",

@@ -62,6 +62,9 @@ export default function AboutPage() {
           <a href={`${basePath()}/#work`} className="prose-link tap-target">
             See selected work
           </a>
+          <a href={`${basePath()}/cv/`} className="prose-link tap-target">
+            Read my CV
+          </a>
           <a href={`mailto:${profile.email}`} className="prose-link tap-target">
             Email me
           </a>

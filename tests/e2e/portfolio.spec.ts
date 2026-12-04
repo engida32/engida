@@ -113,6 +113,24 @@ test("work titles stretch across the row while external actions stay clickable",
   await expect(live).toHaveCSS("z-index", "10");
 });
 
+test("CV page is an accessible HTML alternative with a PDF download", async ({ page }) => {
+  await page.goto("/cv/");
+
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Curriculum vitae" }),
+  ).toBeVisible();
+  for (const heading of ["Experience", "Education", "Skills", "Selected projects"]) {
+    await expect(page.getByRole("heading", { level: 2, name: heading })).toBeVisible();
+  }
+  await expect(page.getByRole("link", { name: "Download PDF" }).first()).toHaveAttribute(
+    "href",
+    "/cv/engida-lishan-cv.pdf",
+  );
+
+  await page.goto("/about/");
+  await expect(page.getByRole("link", { name: "Read my CV" })).toHaveAttribute("href", "/cv/");
+});
+
 test("about page uses the shell, prose measure, and metadata scale", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto("/about/");
