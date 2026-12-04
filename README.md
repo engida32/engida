@@ -38,3 +38,9 @@ npm run check
 ## Deployment
 
 Pull requests run the full check suite without deploying. Pushes to `main` run the same suite, deploy GitHub Pages first, mirror the same tested artifact to `engida.devs.et` over WebDAV, upload `.htaccess`, and verify both sites.
+
+## Backup domain
+
+GitHub Pages serves the same export at https://engida.is-a.dev/ as a backup for the primary https://engida.devs.et/. The backup is intentionally a mirror: canonical URLs, icons, the social image, `robots.txt`, and `sitemap.xml` point to the primary domain.
+
+GitHub Pages does not allow custom response headers, so the backup does not send the CSP, HSTS, `X-Frame-Options`, or related headers that `deploy/webdav/.htaccess` applies to the primary. If the backup must act as a fully independent disaster-recovery site, put it behind a proxy that adds those headers and make its canonical and asset URLs self-contained.
