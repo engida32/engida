@@ -6,6 +6,8 @@
     "dev": "next dev",
     "build": "npm run build:prod",
     "build:prod": "rm -rf out && NEXT_PUBLIC_BASE_PATH= NEXT_PUBLIC_SITE_URL=https://engida.devs.et NEXT_PUBLIC_ALLOW_INDEXING=true next build && node scripts/write-cname.mjs",
+    "build:basepath": "rm -rf out && NEXT_PUBLIC_BASE_PATH=/engida NEXT_PUBLIC_SITE_URL=https://engida.devs.et NEXT_PUBLIC_ALLOW_INDEXING=true next build",
+    "verify:basepath": "node scripts/verify-basepath.mjs",
     "deploy:webdav": "node scripts/deploy-webdav.mjs",
     "verify:deploy": "node scripts/verify-deploy.mjs",
     "preview": "node scripts/serve-out.mjs",
@@ -14,7 +16,7 @@
     "test": "vitest run",
     "test:build": "vitest run --config vitest.build.config.mts",
     "test:e2e": "playwright test",
-    "check": "npm run lint && npm run typecheck && npm run test && npm run build:prod && npm run test:build && npm run test:e2e"
+    "check": "npm run lint && npm run typecheck && npm run test && npm run build:basepath && npm run verify:basepath && npm run build:prod && npm run test:build && npm run test:e2e"
   },
   "dependencies": {
     "class-variance-authority": "^0.7.1",

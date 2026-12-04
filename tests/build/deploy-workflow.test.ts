@@ -21,10 +21,16 @@ describe("deployment pipeline", () => {
     expect(packageJson.scripts["test:build"]).toBe(
       "vitest run --config vitest.build.config.mts",
     );
+    expect(packageJson.scripts["build:basepath"]).toBe(
+      "rm -rf out && NEXT_PUBLIC_BASE_PATH=/engida NEXT_PUBLIC_SITE_URL=https://engida.devs.et NEXT_PUBLIC_ALLOW_INDEXING=true next build",
+    );
+    expect(packageJson.scripts["verify:basepath"]).toBe("node scripts/verify-basepath.mjs");
     expect(packageJson.scripts.check).toBe(
-      "npm run lint && npm run typecheck && npm run test && npm run build:prod && npm run test:build && npm run test:e2e",
+      "npm run lint && npm run typecheck && npm run test && npm run build:basepath && npm run verify:basepath && npm run build:prod && npm run test:build && npm run test:e2e",
     );
     expect(workflow).not.toContain("npm run build:test");
+    expect(indexOf("npm run build:basepath")).toBeLessThan(indexOf("npm run verify:basepath"));
+    expect(indexOf("npm run verify:basepath")).toBeLessThan(indexOf("npm run build:prod"));
     expect(indexOf("npm run build:prod")).toBeLessThan(indexOf("npm run test:build"));
     expect(indexOf("npm run test:build")).toBeLessThan(indexOf("npm run test:e2e"));
   });
@@ -65,8 +71,9 @@ describe("deployment pipeline", () => {
       indexOf("deploy/webdav/.htaccess"),
     );
     expect(indexOf("deploy/webdav/.htaccess")).toBeLessThan(
-      indexOf('node scripts/verify-deploy.mjs "https://engida.devs.et"'),
+      indexOf('node scripts/verify-deploy.mjs "https://engida.devs.et" --headers'),
     );
     expect(workflow).toContain("Verify GitHub Pages backup");
+    expect(workflow).toContain('node scripts/verify-deploy.mjs "$DEPLOY_URL"');
   });
 });

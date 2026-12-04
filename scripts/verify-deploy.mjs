@@ -1,5 +1,14 @@
 const base = (process.argv[2] || process.env.DEPLOY_URL || "https://engida.devs.et").replace(/\/*$/, "/");
+const expectHeaders = process.argv.includes("--headers");
 const attempts = 6;
+const requiredHeaders = [
+  "strict-transport-security",
+  "x-content-type-options",
+  "x-frame-options",
+  "referrer-policy",
+  "permissions-policy",
+  "content-security-policy",
+];
 
 if (!base.startsWith("https://")) {
   throw new Error("Deployment URL must use https://");
@@ -55,5 +64,18 @@ for (const check of checks) {
 const missingUrl = new URL(`missing-${Date.now()}/`, base).toString();
 await fetchWithRetry(missingUrl, 404);
 console.log(`OK 404: ${missingUrl}`);
+
+if (expectHeaders) {
+  const response = await fetch(base, {
+    redirect: "follow",
+    signal: AbortSignal.timeout(15_000),
+    headers: { "Cache-Control": "no-cache" },
+  });
+  const missing = requiredHeaders.filter((name) => !response.headers.get(name));
+  if (missing.length > 0) {
+    throw new Error(`Missing security headers: ${missing.join(", ")}`);
+  }
+  console.log(`OK security headers: ${requiredHeaders.join(", ")}`);
+}
 
 console.log(`Deployment checks passed for ${base}`);

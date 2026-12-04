@@ -27,6 +27,8 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run test
+      - run: npm run build:basepath
+      - run: npm run verify:basepath
       - run: npm run build:prod
       - run: npm run test:build
       - run: npx playwright install --with-deps chromium
@@ -87,4 +89,4 @@ jobs:
           node -e 'const fs=require("fs"); const u=new URL(process.env.FTP_URL); fs.writeFileSync(process.argv[1], `machine ${u.hostname}\nlogin ${process.env.FTP_USER}\npassword ${process.env.FTP_PASSWORD}\n`, {mode:0o600});' "$NETRC"
           curl --fail --silent --show-error --netrc-file "$NETRC" --ssl-reqd --ftp-pasv --retry 3 --retry-delay 2 -T deploy/webdav/.htaccess "${FTP_URL%/}/.htaccess"
       - name: Verify primary domain
-        run: node scripts/verify-deploy.mjs "https://engida.devs.et"
+        run: node scripts/verify-deploy.mjs "https://engida.devs.et" --headers
