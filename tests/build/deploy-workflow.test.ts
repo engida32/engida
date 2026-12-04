@@ -38,6 +38,8 @@ describe("deployment pipeline", () => {
 
   it("checks out repository files used by the deploy job", () => {
     const deployJob = workflow.slice(indexOf("\n  deploy:"));
+    expect(deployJob).toContain("permissions:");
+    expect(deployJob).toContain("contents: read");
     expect(deployJob).toContain("actions/checkout@");
   });
 
