@@ -18,7 +18,7 @@ describe("deployment pipeline", () => {
     expect(packageJson.scripts["build:test"]).toBeUndefined();
     expect(packageJson.scripts["build:staging"]).toBeUndefined();
     expect(packageJson.scripts["test:build"]).toBe(
-      "vitest run --config vitest.build.config.ts",
+      "vitest run --config vitest.build.config.mts",
     );
     expect(packageJson.scripts.check).toBe(
       "npm run lint && npm run typecheck && npm run test && npm run build:prod && npm run test:build && npm run test:e2e",
