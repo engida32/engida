@@ -23,7 +23,7 @@ export function ThemeToggle({ showTooltip = true }: { showTooltip?: boolean }) {
     <Button
       variant="ghost"
       size="icon"
-      aria-label="Toggle color theme"
+      aria-label={`Switch to ${isDark ? "light" : "dark"} theme`}
       aria-pressed={isDark}
       onClick={() => setTheme(isDark ? "light" : "dark")}
     >
@@ -45,7 +45,7 @@ export function ThemeToggle({ showTooltip = true }: { showTooltip?: boolean }) {
     <TooltipProvider>
       <Tooltip>
         <TooltipTrigger asChild>{control}</TooltipTrigger>
-        <TooltipContent>{isDark ? "Switch to light" : "Switch to dark"}</TooltipContent>
+        <TooltipContent>{isDark ? "Switch to light theme" : "Switch to dark theme"}</TooltipContent>
       </Tooltip>
     </TooltipProvider>
   );

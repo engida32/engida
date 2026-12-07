@@ -1,14 +1,14 @@
 export const profile = {
   name: "Engida Lishan",
   jobTitle: "Full-Stack Software Engineer",
-  seoTitle: "Engida Lishan | Full-Stack Software Engineer & AI Systems",
+  seoTitle: "Engida Lishan | Full-Stack & AI Engineer",
   seoDescription:
-    "Engida Lishan is a software engineer building full-stack products, commerce platforms, and AI-enabled systems. Explore selected projects, engineering experience, and product work.",
+    "Engida Lishan is a full-stack software engineer building commerce platforms and AI-enabled systems. Explore selected projects and experience.",
   seoDescriptionShort:
     "Full-stack product engineering, commerce platforms, and AI-enabled systems.",
   headline: "I build full-stack products and AI-enabled systems.",
   portraitAlt: "Portrait of Engida Lishan, software engineer.",
-  ogAlt: "Engida Lishan, Full-Stack Software Engineer and AI Systems",
+  ogAlt: "Engida Lishan, Full-Stack Software Engineer and AI Systems Engineer",
   images: {
     portrait: "/images/engida-lishan-profile.webp",
     portraitJpg: "/images/engida-lishan-profile.jpg",
@@ -23,7 +23,7 @@ export const profile = {
     ogHeight: 630,
   },
   availability: {
-    role: "Senior Full-Stack Developer, AI Engineer, and AI platform roles",
+    roles: ["Senior Full-Stack Developer", "AI Engineer / AI platform roles"],
     location: "Remote or Addis Ababa",
   },
   supporting: "Since 2019: fintech, commerce, and AI products.",

@@ -15,7 +15,7 @@ export const clients: WorkItem[] = [
     year: "2021-2022",
     description:
       "B2B commerce platform for 500+ retailers and merchants, built with Next.js and TypeScript.",
-    stack: ["Next.js", "TypeScript", "Redux", "TailwindCSS", "Node.js APIs", "PostgreSQL", "AWS"],
+    stack: ["Next.js", "TypeScript", "Redux", "Tailwind CSS", "Node.js APIs", "PostgreSQL", "AWS"],
     caseStudySlug: "che",
     liveUrl: "https://kifiya.com/che/",
     featured: true,

@@ -38,6 +38,33 @@ for (const route of compactRoutes) {
   }
 }
 
+test("the profile rail scrolls internally instead of clipping contact links", async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await page.goto("/");
+
+  const rail = page.locator("[data-profile-rail]");
+  const xLink = rail.getByRole("link", { name: "X (opens in a new tab)" });
+  const styles = await rail.evaluate((element) => {
+    const computed = getComputedStyle(element);
+    return {
+      overflowY: computed.overflowY,
+      maxHeight: computed.maxHeight,
+      scrollTop: element.scrollTop,
+    };
+  });
+
+  expect(styles.overflowY).toBe("auto");
+  expect(styles.maxHeight).not.toBe("none");
+
+  await xLink.scrollIntoViewIfNeeded();
+  const box = await xLink.boundingBox();
+  expect(box).not.toBeNull();
+  expect(box!.y + box!.height).toBeLessThanOrEqual(768);
+
+  const scrollTop = await rail.evaluate((element) => element.scrollTop);
+  expect(scrollTop).toBeGreaterThan(styles.scrollTop);
+});
+
 test("work dates stay on one line", async ({ page }) => {
   for (const width of [320, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 900 });

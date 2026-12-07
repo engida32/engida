@@ -44,7 +44,7 @@ export function pageMetadata({
       card: "summary_large_image",
       title,
       description,
-      images: [image],
+      images: [{ url: image, alt: profile.ogAlt }],
       creator: "@morganfreak32",
       site: "@morganfreak32",
     },

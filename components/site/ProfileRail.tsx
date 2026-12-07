@@ -7,6 +7,7 @@ import {
   Mail,
 } from "lucide-react";
 import { CopyEmail } from "@/components/site/CopyEmail";
+import { PortraitReveal } from "@/components/site/PortraitReveal";
 import { XMark } from "@/components/site/XMark";
 import { profile } from "@/content/profile";
 import { assetPath } from "@/lib/asset-path";
@@ -18,13 +19,17 @@ const portraitSrcSet = [
   `${assetPath(profile.images.portrait)} 1200w`,
 ].join(", ");
 
+const portraitSizes = "(min-width: 1280px) 340px, (min-width: 1024px) 300px, 100vw";
+
 const facts = [
   {
     label: "Open to",
     value: (
       <span className="rail-stack">
-        <span>{profile.availability.role}</span>
-        <span>{profile.availability.location}</span>
+        {profile.availability.roles.map((role) => (
+          <span key={role}>{role}</span>
+        ))}
+        <span className="rail-fact-note">{profile.availability.location}</span>
       </span>
     ),
   },
@@ -53,30 +58,20 @@ export function ProfileRail() {
     <aside
       data-profile-rail
       aria-label="Profile and contact"
-      className="site-rail overflow-hidden border border-site-border bg-site-surface"
+      className="site-rail border border-site-border bg-site-surface"
     >
-      <div className="rail-portrait">
-        <picture>
-          <source
-            type="image/webp"
-            srcSet={portraitSrcSet}
-            sizes="(min-width: 1280px) 340px, (min-width: 1024px) 300px, 100vw"
-          />
-          <img
-            src={assetPath(profile.images.portraitJpg)}
-            alt={profile.portraitAlt}
-            width={profile.imageSize.portraitWidth}
-            height={profile.imageSize.portraitHeight}
-            loading="eager"
-            fetchPriority="high"
-            decoding="async"
-          />
-        </picture>
+      <PortraitReveal
+        srcSet={portraitSrcSet}
+        src={assetPath(profile.images.portraitJpg)}
+        alt={profile.portraitAlt}
+        width={profile.imageSize.portraitWidth}
+        height={profile.imageSize.portraitHeight}
+        sizes={portraitSizes}
+      >
         <div className="rail-portrait-copy">
-          <p className="rail-portrait-name">{profile.name}</p>
           <p className="rail-portrait-role">{profile.jobTitle}</p>
         </div>
-      </div>
+      </PortraitReveal>
 
       <div className="p-5">
         <dl className="rail-facts">

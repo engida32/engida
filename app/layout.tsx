@@ -60,7 +60,7 @@ export const metadata: Metadata = {
     site: "@morganfreak32",
     title: profile.seoTitle,
     description: profile.seoDescriptionShort,
-    images: [absoluteUrl(profile.images.og)],
+    images: [{ url: absoluteUrl(profile.images.og), alt: profile.ogAlt }],
   },
   robots: allowIndexing() ? undefined : { index: false, follow: false },
   icons: {

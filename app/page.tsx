@@ -33,8 +33,6 @@ export default function HomePage() {
           <section className="section hero-section">
             <div className="hero-copy">
               <h1>
-                <span className="hero-eyebrow">{profile.name}</span>
-                <span className="sr-only">. </span>
                 <span className="hero-headline">
                   {headlineParts.map((part) =>
                     part === "full-stack" || part === "AI-enabled" ? (

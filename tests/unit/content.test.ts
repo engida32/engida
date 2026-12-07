@@ -183,6 +183,20 @@ describe("content integrity", () => {
     expect(vector?.sourceUrl).toBe("https://github.com/engida32/vector-search-studio");
   });
 
+  it("keeps the Paismo scope to supported experience", () => {
+    const paismo = projects.find((project) => project.title === "Paismo");
+    expect(paismo?.description).not.toMatch(/onboarding/i);
+    expect(paismo?.description).toMatch(/payroll/i);
+  });
+
+  it("uses Present for current roles and the Tailwind CSS brand", () => {
+    expect(caseStudyBySlug("turing-agent-platform")?.year).toBe("Present");
+    expect(platforms[0]?.year).toBe("Present");
+    const all = JSON.stringify({ projects, clients, caseStudies, cv });
+    expect(all).not.toMatch(/TailwindCSS/);
+    expect(all).toMatch(/Tailwind CSS/);
+  });
+
   it("keeps the honest signal-engine result", () => {
     const signal = caseStudyBySlug("signal-engine");
     expect(signal?.result).toContain("48 to 50%");

@@ -94,10 +94,10 @@ describe("production build", () => {
     const home = readFileSync(join(out, "index.html"), "utf8");
     expect(home).toContain('href="https://engida.devs.et/favicon.ico"');
     expect(home).toMatch(
-      /<title>Engida Lishan \| Full-Stack Software Engineer (?:&amp;|&) AI Systems<\/title>/,
+      /<title>Engida Lishan \| Full-Stack (?:&amp;|&) AI Engineer<\/title>/,
     );
     expect(home).toContain(
-      "Engida Lishan is a software engineer building full-stack products, commerce platforms, and AI-enabled systems.",
+      "Engida Lishan is a full-stack software engineer building commerce platforms and AI-enabled systems.",
     );
     expect(home).toContain(
       'content="https://engida.devs.et/images/engida-lishan-og-1200x630.jpg"',
@@ -105,6 +105,9 @@ describe("production build", () => {
     expect(home).toContain('property="og:image:width" content="1200"');
     expect(home).toContain('property="og:image:height" content="630"');
     expect(home).toContain('name="twitter:site" content="@morganfreak32"');
+    expect(home).toContain(
+      'name="twitter:image:alt" content="Engida Lishan, Full-Stack Software Engineer and AI Systems Engineer"',
+    );
     expect(home).not.toContain("/og.png");
   });
 
@@ -168,12 +171,27 @@ describe("production build", () => {
     expect(people[0]).toMatchObject({
       image: `${site}/images/engida-lishan-profile.webp`,
       jobTitle: "Full-Stack Software Engineer",
+      description:
+        "Engida Lishan is a full-stack software engineer building commerce platforms and AI-enabled systems. Explore selected projects and experience.",
+      email: "engida32lishan@gmail.com",
       sameAs: [
         "https://github.com/engida32",
         "https://www.linkedin.com/in/engida/",
         "https://x.com/morganfreak32",
       ],
     });
+    expect(people[0]?.knowsAbout).toEqual([
+      "TypeScript",
+      "React",
+      "Next.js",
+      "Python",
+      "FastAPI",
+      "PostgreSQL",
+      "GCP",
+      "AI agents",
+      "RAG",
+      "pgvector",
+    ]);
     expect(nodesOfType(homeNodes, "WebSite")).toHaveLength(1);
 
     const profilePages = nodesOfType(homeNodes, "ProfilePage");
@@ -198,7 +216,7 @@ describe("production build", () => {
       ).toBe(true);
     }
     for (const work of works) {
-      expect(work.dateCreated, String(work.url)).toMatch(/^\d{4}$/);
+      expect(work.dateCreated, String(work.url)).toBeUndefined();
     }
     expect(JSON.stringify(homeBlocks[0])).not.toMatch(/localhost|github\.io/);
   });
@@ -285,7 +303,7 @@ describe("production build", () => {
       expect(work, file).toBeDefined();
       expect(work?.creator).toEqual({ "@id": `${site}/#person` });
       expect(work?.isPartOf).toEqual({ "@id": `${site}/#website` });
-      expect(work?.dateCreated, file).toMatch(/^\d{4}$/);
+      expect(work?.dateCreated, file).toBeUndefined();
 
       const study = caseStudyBySlug(slug);
       expect(study, slug).toBeDefined();

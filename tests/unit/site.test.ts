@@ -81,7 +81,7 @@ describe("page metadata", () => {
     vi.stubEnv("NEXT_PUBLIC_ALLOW_INDEXING", "true");
 
     const home = pageMetadata({
-      title: "Engida Lishan | Full-Stack Software Engineer & AI Systems",
+      title: "Engida Lishan | Full-Stack & AI Engineer",
       description: "Home description.",
       path: "/",
       type: "profile",
@@ -106,6 +106,12 @@ describe("page metadata", () => {
     expect(home.twitter).toMatchObject({
       site: "@morganfreak32",
       creator: "@morganfreak32",
+      images: [
+        {
+          url: "https://engida.devs.et/images/engida-lishan-og-1200x630.jpg",
+          alt: "Engida Lishan, Full-Stack Software Engineer and AI Systems Engineer",
+        },
+      ],
     });
     expect(work.alternates?.canonical).toBe(
       "https://engida.devs.et/work/bellboy/",

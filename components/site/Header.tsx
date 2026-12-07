@@ -23,21 +23,24 @@ export function Header() {
   return (
     <header className="site-header">
       <div className="site-header-inner shell">
-        <Link href="/" className="nav-link tap-target font-mono font-semibold text-site-text">
+        <Link
+          href="/"
+          className="nav-link tap-target inline-flex items-center gap-2.5 font-mono font-semibold text-site-text"
+        >
           <span className="header-avatar" aria-hidden="true">
             <picture>
-              <source type="image/webp" srcSet={avatarSrcSet} sizes="28px" />
+              <source type="image/webp" srcSet={avatarSrcSet} sizes="32px" />
               <img
                 src={assetPath(profile.images.avatar)}
                 alt=""
-                width={28}
-                height={28}
+                width={32}
+                height={32}
                 loading="eager"
                 decoding="async"
               />
             </picture>
           </span>
-          <span className="sr-only">Engida Lishan</span>
+          <span className="header-identity">Engida Lishan</span>
         </Link>
         <div className="flex items-center gap-3">
           <DesktopNav links={links} />

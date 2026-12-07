@@ -13,7 +13,7 @@ export const cv = {
     },
     {
       label: "Front end",
-      items: ["React", "Next.js (App Router, React Server Components)", "Redux", "TailwindCSS"],
+      items: ["React", "Next.js (App Router, React Server Components)", "Redux", "Tailwind CSS"],
     },
     {
       label: "Backend",

@@ -23,7 +23,7 @@ export default function CvPage() {
       <JsonLd data={cvJsonLd()} />
       <header>
         <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-site-accent">
-          {profile.name}
+          {profile.jobTitle}
         </p>
         <h1 className="mt-4">Curriculum vitae</h1>
         <p className="prose-measure mt-4 text-lg text-site-muted">{cv.summary}</p>

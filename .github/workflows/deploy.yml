@@ -31,7 +31,7 @@ jobs:
       - run: npm run verify:basepath
       - run: npm run build:prod
       - run: npm run test:build
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium firefox webkit
       - run: npm run test:e2e
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:

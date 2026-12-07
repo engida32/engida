@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+test.use({ reducedMotion: "reduce" });
+
 function previewParam(value: string) {
   return new URL(value).searchParams.get("preview");
 }
@@ -8,6 +10,7 @@ test("opens a compact preview from a case-study title", async ({ page }) => {
   await page.goto("/");
   const title = page.getByRole("link", { name: "Che", exact: true });
   await title.click();
+  await expect(page.locator('[data-case-slug="che"]')).toHaveAttribute("aria-expanded", "true");
 
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible();
@@ -51,6 +54,7 @@ test("escape closes the preview, removes the param, and restores focus", async (
 
   await expect(dialog).toBeHidden();
   await expect.poll(() => previewParam(page.url())).toBeNull();
+  await expect(page.locator('[data-case-slug="che"]')).toHaveAttribute("aria-expanded", "false");
   await expect(title).toBeFocused();
 });
 
@@ -108,6 +112,7 @@ test("case titles keep their real href without JavaScript", async ({ browser }) 
   const title = page.getByRole("link", { name: "Che", exact: true });
   await expect(title).toHaveAttribute("href", "/work/che/");
   await expect(title).toHaveAttribute("aria-haspopup", "dialog");
+  await expect(title).toHaveAttribute("aria-expanded", "false");
 
   await context.close();
 });

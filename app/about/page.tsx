@@ -22,7 +22,7 @@ export default function AboutPage() {
       <JsonLd data={aboutJsonLd()} />
       <div>
         <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-site-accent">
-          {profile.name}
+          {profile.jobTitle}
         </p>
         <h1 className="mt-4">About</h1>
         <p className="prose-measure mt-4 text-lg text-site-muted">{about.intro}</p>
