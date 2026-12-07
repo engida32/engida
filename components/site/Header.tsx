@@ -6,6 +6,11 @@ import { profile } from "@/content/profile";
 import { assetPath } from "@/lib/asset-path";
 import { basePath } from "@/lib/site";
 
+const avatarSrcSet = [
+  `${assetPath("/images/engida-lishan-avatar-160.webp")} 160w`,
+  `${assetPath("/images/engida-lishan-avatar-320.webp")} 320w`,
+].join(", ");
+
 const links = [
   { href: `${basePath()}/#work`, label: "Work", cue: true },
   { href: `${basePath()}/#experience`, label: "Experience", cue: true },
@@ -19,7 +24,19 @@ export function Header() {
     <header className="site-header">
       <div className="site-header-inner shell">
         <Link href="/" className="nav-link tap-target font-mono font-semibold text-site-text">
-          <span aria-hidden="true">EL</span>
+          <span className="header-avatar" aria-hidden="true">
+            <picture>
+              <source type="image/webp" srcSet={avatarSrcSet} sizes="28px" />
+              <img
+                src={assetPath(profile.images.avatar)}
+                alt=""
+                width={28}
+                height={28}
+                loading="eager"
+                decoding="async"
+              />
+            </picture>
+          </span>
           <span className="sr-only">Engida Lishan</span>
         </Link>
         <div className="flex items-center gap-3">

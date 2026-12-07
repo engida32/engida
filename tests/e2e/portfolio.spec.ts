@@ -20,7 +20,7 @@ test("profile rail carries facts and contact links", async ({ page }) => {
   const rail = page.locator('aside[aria-label="Profile and contact"]');
   await expect(rail).toBeVisible();
 
-  for (const label of ["Profile", "Open to", "Focus", "Stack", "Contact"]) {
+  for (const label of ["Engida Lishan", "Full-Stack Software Engineer", "Open to", "Focus", "Stack", "Contact"]) {
     await expect(rail.getByText(label, { exact: true })).toBeVisible();
   }
   await expect(
@@ -29,7 +29,7 @@ test("profile rail carries facts and contact links", async ({ page }) => {
     }),
   ).toBeVisible();
   await expect(rail.getByText("Remote or Addis Ababa", { exact: true })).toBeVisible();
-  await expect(rail.getByText("Available", { exact: true })).toBeVisible();
+  await expect(rail.getByText("Available", { exact: true })).toHaveCount(0);
   await expect(rail.getByText("AI agent release and evaluation systems", { exact: true })).toBeVisible();
   await expect(rail.getByText("Full-stack product engineering", { exact: true })).toBeVisible();
   await expect(rail.getByText("TypeScript, React, Next.js, Node.js", { exact: true })).toBeVisible();
@@ -71,11 +71,11 @@ test("home metadata names the engineer and shares the new social image", async (
   );
 });
 
-test("home hero portrait and rail avatar render with stable dimensions", async ({ page }) => {
+test("profile rail portrait and header avatar render with stable dimensions", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 1000 });
   await page.goto("/");
 
-  const portrait = page.locator("[data-hero-portrait] img");
+  const portrait = page.locator("[data-profile-rail] .rail-portrait img");
   await expect(portrait).toBeVisible();
   await expect(portrait).toHaveAttribute(
     "alt",
@@ -91,12 +91,13 @@ test("home hero portrait and rail avatar render with stable dimensions", async (
 
   const portraitBox = await portrait.boundingBox();
   expect(portraitBox).not.toBeNull();
-  expect(portraitBox!.width / portraitBox!.height).toBeCloseTo(1200 / 1600, 1);
+  expect(portraitBox!.width / portraitBox!.height).toBeCloseTo(1, 1);
 
-  const avatar = page.locator(".rail-avatar img");
+  const avatar = page.locator(".header-avatar img");
   await expect(avatar).toBeVisible();
   await expect(avatar).toHaveAttribute("alt", "");
-  await expect(avatar).toHaveAttribute("aria-hidden", "true");
+  await expect(avatar).toHaveAttribute("width", "28");
+  await expect(avatar).toHaveAttribute("height", "28");
   await expect
     .poll(() => avatar.evaluate((image) => (image as HTMLImageElement).naturalWidth))
     .toBeGreaterThan(0);

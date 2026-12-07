@@ -10,7 +10,6 @@ import { Button } from "@/components/ui/button";
 import { experience } from "@/content/experience";
 import { profile } from "@/content/profile";
 import { workItems } from "@/content/work";
-import { assetPath } from "@/lib/asset-path";
 import { homeJsonLd } from "@/lib/jsonld";
 import { pageMetadata } from "@/lib/seo";
 import { basePath } from "@/lib/site";
@@ -23,12 +22,7 @@ export const metadata: Metadata = pageMetadata({
   absoluteTitle: true,
 });
 
-const portraitSrcSet = [
-  `${assetPath("/images/engida-lishan-profile-480.webp")} 480w`,
-  `${assetPath("/images/engida-lishan-profile-720.webp")} 720w`,
-  `${assetPath("/images/engida-lishan-profile-960.webp")} 960w`,
-  `${assetPath(profile.images.portrait)} 1200w`,
-].join(", ");
+const headlineParts = profile.headline.split(/(full-stack|AI-enabled)/);
 
 export default function HomePage() {
   return (
@@ -37,59 +31,53 @@ export default function HomePage() {
       <div className="site-layout">
         <div className="site-layout-hero">
           <section className="section hero-section">
-            <div className="hero-grid" data-hero-grid>
-              <div className="hero-copy">
-                <h1>
-                  <span className="hero-eyebrow">{profile.name}</span>
-                  <span className="sr-only">. </span>
-                  <span className="hero-headline">{profile.headline}</span>
-                </h1>
-                <p className="hero-supporting">{profile.supporting}</p>
-                <div className="hero-actions">
-                  <Button
-                    asChild
-                    size="lg"
-                    className="hero-cta hero-cta-primary w-full font-mono text-xs uppercase tracking-[0.08em] sm:w-auto"
-                  >
-                    <a href="#work">
-                      View selected work
-                      <ArrowRight
-                        aria-hidden="true"
-                        data-icon="inline-end"
-                        className="hero-cta-arrow"
-                      />
-                    </a>
-                  </Button>
-                  <Button
-                    asChild
-                    variant="secondary"
-                    size="lg"
-                    className="hero-cta hero-cta-secondary w-full font-mono text-xs uppercase tracking-[0.08em] sm:w-auto"
-                  >
-                    <a href={`mailto:${profile.email}`}>Email me</a>
-                  </Button>
-                </div>
+            <div className="hero-copy">
+              <h1>
+                <span className="hero-eyebrow">{profile.name}</span>
+                <span className="sr-only">. </span>
+                <span className="hero-headline">
+                  {headlineParts.map((part) =>
+                    part === "full-stack" || part === "AI-enabled" ? (
+                      <span key={part} className="hero-headline-nowrap">
+                        {part}
+                      </span>
+                    ) : (
+                      part
+                    ),
+                  )}
+                </span>
+              </h1>
+              <p className="hero-supporting">{profile.supporting}</p>
+              <div className="hero-actions">
+                <Button
+                  asChild
+                  size="lg"
+                  className="hero-cta hero-cta-primary w-full font-mono text-xs uppercase tracking-[0.08em] sm:w-auto"
+                >
+                  <a href="#work">
+                    View selected work
+                    <ArrowRight
+                      aria-hidden="true"
+                      data-icon="inline-end"
+                      className="hero-cta-arrow"
+                    />
+                  </a>
+                </Button>
+                <Button
+                  asChild
+                  variant="secondary"
+                  size="lg"
+                  className="hero-cta hero-cta-secondary w-full font-mono text-xs uppercase tracking-[0.08em] sm:w-auto"
+                >
+                  <a href={`mailto:${profile.email}`}>Email me</a>
+                </Button>
               </div>
-              <figure className="hero-portrait" data-hero-portrait>
-                <picture>
-                  <source
-                    type="image/webp"
-                    srcSet={portraitSrcSet}
-                    sizes="(min-width: 720px) 240px, 180px"
-                  />
-                  <img
-                    src={assetPath(profile.images.portraitJpg)}
-                    alt={profile.portraitAlt}
-                    width={profile.imageSize.portraitWidth}
-                    height={profile.imageSize.portraitHeight}
-                    loading="eager"
-                    fetchPriority="high"
-                    decoding="async"
-                  />
-                </picture>
-              </figure>
             </div>
           </section>
+        </div>
+
+        <div className="site-layout-rail">
+          <ProfileRail />
         </div>
 
         <div className="site-layout-main">
@@ -119,10 +107,6 @@ export default function HomePage() {
               </a>
             </section>
           </Reveal>
-        </div>
-
-        <div className="site-layout-rail">
-          <ProfileRail />
         </div>
       </div>
     </div>
