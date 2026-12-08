@@ -153,7 +153,22 @@ describe("production build", () => {
     expect(sitemap).toContain("https://engida.devs.et/cv/");
     expect(sitemap).not.toContain("github.io");
     expect(sitemap).not.toContain("localhost");
-    expect(sitemap).not.toContain("<lastmod>");
+    expect((sitemap.match(/<lastmod>/g) ?? []).length).toBe(11);
+    expect(sitemap).toContain("<lastmod>2026-12-08T00:00:00.000Z</lastmod>");
+
+    const sitemapEntries = [...sitemap.matchAll(/<url>([\s\S]*?)<\/url>/g)].map((match) => ({
+      url: match[1].match(/<loc>(.*?)<\/loc>/)?.[1],
+      lastModified: match[1].match(/<lastmod>(.*?)<\/lastmod>/)?.[1],
+    }));
+    const lastModifiedByUrl = Object.fromEntries(
+      sitemapEntries.map((entry) => [entry.url, entry.lastModified]),
+    );
+    expect(lastModifiedByUrl[`${site}/`]).toBe("2026-12-08T00:00:00.000Z");
+    expect(lastModifiedByUrl[`${site}/work/bellboy/`]).toBe("2026-11-11T00:00:00.000Z");
+    expect(lastModifiedByUrl[`${site}/work/che/`]).toBe("2026-12-08T00:00:00.000Z");
+    expect(lastModifiedByUrl[`${site}/work/vector-search-studio/`]).toBe(
+      "2026-10-28T00:00:00.000Z",
+    );
 
     const robots = readFileSync(join(out, "robots.txt"), "utf8");
     expect(robots).toContain("Sitemap: https://engida.devs.et/sitemap.xml");
@@ -170,7 +185,7 @@ describe("production build", () => {
     expect(people).toHaveLength(1);
     expect(people[0]).toMatchObject({
       image: `${site}/images/engida-lishan-profile.webp`,
-      jobTitle: "Full-Stack Software Engineer",
+      jobTitle: "Full-Stack & AI Engineer",
       description:
         "Engida Lishan is a full-stack software engineer building commerce platforms and AI-enabled systems. Explore selected projects and experience.",
       email: "engida32lishan@gmail.com",
@@ -193,6 +208,11 @@ describe("production build", () => {
       "pgvector",
     ]);
     expect(nodesOfType(homeNodes, "WebSite")).toHaveLength(1);
+    expect(nodesOfType(homeNodes, "WebSite")[0]).toMatchObject({
+      alternateName: "Engida Lishan Portfolio",
+      description:
+        "Engida Lishan is a full-stack software engineer building commerce platforms and AI-enabled systems. Explore selected projects and experience.",
+    });
 
     const profilePages = nodesOfType(homeNodes, "ProfilePage");
     expect(profilePages).toHaveLength(1);
@@ -286,6 +306,18 @@ describe("production build", () => {
 
     for (const slug of cases) {
       const file = join(out, "work", slug, "index.html");
+      const study = caseStudyBySlug(slug);
+      expect(study, slug).toBeDefined();
+      const html = readFileSync(file, "utf8");
+      expect(html, file).toContain(
+        `property="article:published_time" content="${study?.dates.published}"`,
+      );
+      expect(html, file).toContain(
+        `property="article:modified_time" content="${study?.dates.modified}"`,
+      );
+      expect(html, file).toContain('property="article:author" content="Engida Lishan"');
+      expect(html, file).toContain('property="article:section" content="Case studies"');
+
       const pageBlocks = blocks(file);
       expect(pageBlocks, file).toHaveLength(1);
 
@@ -298,15 +330,39 @@ describe("production build", () => {
       expect(sites[0]["@id"], file).toBe(`${site}/#website`);
 
       const work = nodes.find(
-        (node) => node["@type"] === "CreativeWork" && node.url === `${site}/work/${slug}/`,
+        (node) => node["@type"] === "Article" && node.url === `${site}/work/${slug}/`,
       );
       expect(work, file).toBeDefined();
-      expect(work?.creator).toEqual({ "@id": `${site}/#person` });
+      expect(work?.headline, file).toBe(study?.title);
+      expect(work?.author).toEqual({ "@id": `${site}/#person` });
       expect(work?.isPartOf).toEqual({ "@id": `${site}/#website` });
+      expect(work?.datePublished, file).toBe(study?.dates.published);
+      expect(work?.dateModified, file).toBe(study?.dates.modified);
       expect(work?.dateCreated, file).toBeUndefined();
 
-      const study = caseStudyBySlug(slug);
-      expect(study, slug).toBeDefined();
+      const breadcrumbs = nodesOfType(nodes, "BreadcrumbList");
+      expect(breadcrumbs, file).toHaveLength(1);
+      expect(breadcrumbs[0].itemListElement, file).toEqual([
+        {
+          "@type": "ListItem",
+          position: 1,
+          name: "Home",
+          item: `${site}/`,
+        },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: "Selected work",
+          item: `${site}/#work`,
+        },
+        {
+          "@type": "ListItem",
+          position: 3,
+          name: caseStudyBySlug(slug)?.title,
+          item: `${site}/work/${slug}/`,
+        },
+      ]);
+
       if (study?.hero) {
         expect(work?.image, file).toMatchObject({
           "@type": "ImageObject",

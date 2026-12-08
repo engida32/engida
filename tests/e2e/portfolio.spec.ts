@@ -20,7 +20,7 @@ test("profile rail carries facts and contact links", async ({ page }) => {
   const rail = page.locator('aside[aria-label="Profile and contact"]');
   await expect(rail).toBeVisible();
 
-  for (const label of ["Full-Stack Software Engineer", "Open to", "Focus", "Stack", "Contact"]) {
+  for (const label of ["Full-Stack & AI Engineer", "Open to", "Focus", "Stack", "Contact"]) {
     await expect(rail.getByText(label, { exact: true })).toBeVisible();
   }
   await expect(rail.locator(".rail-portrait-name")).toHaveCount(0);
@@ -258,7 +258,7 @@ test("About and CV use a role label without repeating the header name", async ({
     await page.goto(path);
     const main = page.locator("main");
     await expect(main.getByText("Engida Lishan", { exact: true })).toHaveCount(0);
-    await expect(main.getByText("Full-Stack Software Engineer", { exact: true })).toBeVisible();
+    await expect(main.getByText("Full-Stack & AI Engineer", { exact: true })).toBeVisible();
   }
 
   await page.goto("/about/");

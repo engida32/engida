@@ -1,6 +1,6 @@
 export const profile = {
   name: "Engida Lishan",
-  jobTitle: "Full-Stack Software Engineer",
+  jobTitle: "Full-Stack & AI Engineer",
   seoTitle: "Engida Lishan | Full-Stack & AI Engineer",
   seoDescription:
     "Engida Lishan is a full-stack software engineer building commerce platforms and AI-enabled systems. Explore selected projects and experience.",
@@ -26,7 +26,7 @@ export const profile = {
     roles: ["Senior Full-Stack Developer", "AI Engineer / AI platform roles"],
     location: "Remote or Addis Ababa",
   },
-  supporting: "Since 2019: fintech, commerce, and AI products.",
+  supporting: "Full-Stack & AI Engineer. Since 2019: fintech, commerce, and AI products.",
   about:
     "I started at 2F Capital on the web front end for a taxi platform with 100,000+ users, moved to a commerce platform for 500+ merchants, then spent two years on AI platforms. I work on failure paths: failed requests, bad model output, retries, and releases that land at the wrong time.",
   location: "Addis Ababa, Ethiopia",
