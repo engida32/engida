@@ -153,6 +153,17 @@ test("controls are legible at rest", async ({ page }) => {
   await expect(railCopy).toContainText("Copy email");
 
   for (const control of [secondary]) {
+    await expect
+      .poll(async () => {
+        const durations = await control.evaluate((element) =>
+          getComputedStyle(element)
+            .transitionDuration.split(",")
+            .map((value) => Number.parseFloat(value)),
+        );
+        return durations.every((value) => Math.abs(value - 0.15) < 0.001);
+      })
+      .toBe(true);
+
     const styles = await control.evaluate((element) => {
       const computed = getComputedStyle(element);
       return {
@@ -160,7 +171,6 @@ test("controls are legible at rest", async ({ page }) => {
         borderStyle: computed.borderTopStyle,
         borderColor: computed.borderTopColor,
         transitionProperty: computed.transitionProperty,
-        transitionDuration: computed.transitionDuration,
       };
     });
 
@@ -168,10 +178,6 @@ test("controls are legible at rest", async ({ page }) => {
     expect(styles.borderStyle).not.toBe("none");
     expect(styles.borderColor).not.toBe("rgba(0, 0, 0, 0)");
     expect(styles.transitionProperty).not.toContain("all");
-    const durations = styles.transitionDuration
-      .split(",")
-      .map((value) => Number.parseFloat(value));
-    expect(durations.every((value) => Math.abs(value - 0.15) < 0.001)).toBe(true);
   }
 });
 
@@ -242,18 +248,22 @@ test("reveal uses 400ms and an 8px rise, with a fallback", async ({ page }) => {
   await page.goto("/");
   const reveal = page.locator("[data-reveal]").first();
   await expect(reveal).not.toHaveClass(/is-visible/);
-
-  const styles = await reveal.evaluate((element) => {
-    const computed = getComputedStyle(element);
-    return {
-      opacity: computed.opacity,
-      transform: computed.transform,
-      duration: computed.transitionDuration,
-    };
-  });
-  expect(styles.opacity).toBe("0");
-  expect(styles.transform).toBe("matrix(1, 0, 0, 1, 0, 8)");
-  expect(styles.duration).toContain("0.4s");
+  await expect
+    .poll(async () =>
+      reveal.evaluate((element) => {
+        const computed = getComputedStyle(element);
+        return {
+          opacity: computed.opacity,
+          transform: computed.transform,
+          duration: computed.transitionDuration,
+        };
+      }),
+    )
+    .toEqual({
+      opacity: "0",
+      transform: "matrix(1, 0, 0, 1, 0, 8)",
+      duration: expect.stringContaining("0.4s"),
+    });
 
   await page.addInitScript(() => {
     Object.defineProperty(window, "IntersectionObserver", {
@@ -281,12 +291,16 @@ test("stagger delays use 60ms and 20ms steps and cap at 300ms", async ({ page })
   });
 
   async function expectStaggerDelay(locator: Locator, expected: string) {
-    const delays = await locator.evaluate((element) =>
-      getComputedStyle(element)
-        .transitionDelay.split(",")
-        .map((value) => value.trim()),
-    );
-    expect(delays.slice(1).every((value) => value === expected)).toBe(true);
+    await expect
+      .poll(async () => {
+        const delays = await locator.evaluate((element) =>
+          getComputedStyle(element)
+            .transitionDelay.split(",")
+            .map((value) => value.trim()),
+        );
+        return delays.slice(1).every((value) => value === expected);
+      })
+      .toBe(true);
   }
 
   await page.goto("/");
