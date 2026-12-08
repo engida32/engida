@@ -57,7 +57,7 @@ test("home metadata names the engineer and shares the new social image", async (
   await expect(page).toHaveTitle("Engida Lishan | Full-Stack & AI Engineer");
   await expect(page.locator('meta[name="description"]')).toHaveAttribute(
     "content",
-    /Engida Lishan is a Full-Stack & AI Engineer building commerce platforms/,
+    /Engida Lishan is a full-stack software engineer building commerce platforms/,
   );
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
     "content",
