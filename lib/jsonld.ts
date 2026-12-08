@@ -1,5 +1,6 @@
 import { profile } from "@/content/profile";
 import { caseStudies } from "@/content/case-studies";
+import { siteMeta } from "@/content/site-meta";
 import type { CaseStudy } from "@/content/types";
 import { absoluteUrl } from "@/lib/site";
 
@@ -43,6 +44,8 @@ function websiteNode() {
     "@id": siteId,
     url: absoluteUrl("/"),
     name: profile.name,
+    alternateName: siteMeta.alternateName,
+    description: profile.seoDescription,
     inLanguage: "en",
     publisher: { "@id": personId },
   };
@@ -71,6 +74,8 @@ function workNode(study: CaseStudy) {
     creator: { "@id": personId },
     keywords: study.stack.join(", "),
     isPartOf: { "@id": siteId },
+    datePublished: siteMeta.caseStudyPublished,
+    dateModified: siteMeta.contentUpdated,
   };
 
   if (!study.hero) return node;
@@ -84,6 +89,34 @@ function workNode(study: CaseStudy) {
       height: study.hero.height,
       caption: study.hero.caption,
     },
+  };
+}
+
+function breadcrumbNode(study: CaseStudy) {
+  const url = absoluteUrl(`/work/${study.slug}/`);
+  return {
+    "@type": "BreadcrumbList",
+    "@id": `${url}#breadcrumb`,
+    itemListElement: [
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: "Home",
+        item: absoluteUrl("/"),
+      },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: "Selected work",
+        item: `${absoluteUrl("/")}#work`,
+      },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: study.title,
+        item: url,
+      },
+    ],
   };
 }
 
@@ -124,6 +157,6 @@ export function cvJsonLd() {
 export function caseStudyJsonLd(study: CaseStudy) {
   return {
     "@context": "https://schema.org",
-    "@graph": [personNode(), websiteNode(), workNode(study)],
+    "@graph": [personNode(), websiteNode(), breadcrumbNode(study), workNode(study)],
   };
 }
