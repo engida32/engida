@@ -1,6 +1,6 @@
 export const profile = {
   name: "Engida Lishan",
-  jobTitle: "Full-Stack Software Engineer",
+  jobTitle: "Full-Stack & AI Engineer",
   seoTitle: "Engida Lishan | Full-Stack & AI Engineer",
   seoDescription:
     "Engida Lishan is a full-stack software engineer building commerce platforms and AI-enabled systems. Explore selected projects and experience.",
