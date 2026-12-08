@@ -1,4 +1,5 @@
 export function isImmutableAsset(remotePath: string): boolean;
+export function isFtpAsset(remotePath: string): boolean;
 
 export function shouldSkipUpload(remotePath: string, previousManifest: string[]): boolean;
 

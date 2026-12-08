@@ -62,6 +62,7 @@ describe("deployment pipeline", () => {
   it("ships web-server rules without cPanel PHP settings", () => {
     expect(htaccess).not.toMatch(/cPanel|php_value|php_flag|lsapi_module/);
     expect(htaccess).toContain("Options -Indexes");
+    expect(htaccess).toContain("AddType image/webp .webp");
     expect(htaccess).toContain("ErrorDocument 404 /404.html");
   });
 
@@ -75,5 +76,15 @@ describe("deployment pipeline", () => {
     );
     expect(workflow).toContain("Verify GitHub Pages backup");
     expect(workflow).toContain('node scripts/verify-deploy.mjs "$DEPLOY_URL"');
+  });
+
+  it("uploads WebP assets and server rules over FTPS", () => {
+    const start = indexOf("Upload WebP assets and .htaccess via FTPS");
+    const end = indexOf('node scripts/verify-deploy.mjs "https://engida.devs.et" --headers');
+    const step = workflow.slice(start, end);
+
+    expect(step).toContain("find out -type f -name '*.webp'");
+    expect(step).toContain("--ftp-create-dirs");
+    expect(step).toContain("deploy/webdav/.htaccess");
   });
 });

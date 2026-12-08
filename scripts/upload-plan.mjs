@@ -1,8 +1,15 @@
+import { extname } from "node:path";
+
 const immutablePrefix = "/_next/";
 const failureBodyLimit = 200;
+const ftpExtensions = new Set([".webp"]);
 
 export function isImmutableAsset(remotePath) {
   return remotePath.startsWith(immutablePrefix);
+}
+
+export function isFtpAsset(remotePath) {
+  return ftpExtensions.has(extname(remotePath).toLowerCase());
 }
 
 export function shouldSkipUpload(remotePath, previousManifest) {
