@@ -153,7 +153,8 @@ describe("production build", () => {
     expect(sitemap).toContain("https://engida.devs.et/cv/");
     expect(sitemap).not.toContain("github.io");
     expect(sitemap).not.toContain("localhost");
-    expect(sitemap).not.toContain("<lastmod>");
+    expect((sitemap.match(/<lastmod>/g) ?? []).length).toBe(11);
+    expect(sitemap).toContain("<lastmod>2026-12-08T00:00:00.000Z</lastmod>");
 
     const robots = readFileSync(join(out, "robots.txt"), "utf8");
     expect(robots).toContain("Sitemap: https://engida.devs.et/sitemap.xml");
@@ -193,6 +194,11 @@ describe("production build", () => {
       "pgvector",
     ]);
     expect(nodesOfType(homeNodes, "WebSite")).toHaveLength(1);
+    expect(nodesOfType(homeNodes, "WebSite")[0]).toMatchObject({
+      alternateName: "Engida Lishan Portfolio",
+      description:
+        "Engida Lishan is a full-stack software engineer building commerce platforms and AI-enabled systems. Explore selected projects and experience.",
+    });
 
     const profilePages = nodesOfType(homeNodes, "ProfilePage");
     expect(profilePages).toHaveLength(1);
@@ -303,7 +309,32 @@ describe("production build", () => {
       expect(work, file).toBeDefined();
       expect(work?.creator).toEqual({ "@id": `${site}/#person` });
       expect(work?.isPartOf).toEqual({ "@id": `${site}/#website` });
+      expect(work?.datePublished, file).toBe("2026-10-25");
+      expect(work?.dateModified, file).toBe("2026-12-08");
       expect(work?.dateCreated, file).toBeUndefined();
+
+      const breadcrumbs = nodesOfType(nodes, "BreadcrumbList");
+      expect(breadcrumbs, file).toHaveLength(1);
+      expect(breadcrumbs[0].itemListElement, file).toEqual([
+        {
+          "@type": "ListItem",
+          position: 1,
+          name: "Home",
+          item: `${site}/`,
+        },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: "Selected work",
+          item: `${site}/#work`,
+        },
+        {
+          "@type": "ListItem",
+          position: 3,
+          name: caseStudyBySlug(slug)?.title,
+          item: `${site}/work/${slug}/`,
+        },
+      ]);
 
       const study = caseStudyBySlug(slug);
       expect(study, slug).toBeDefined();
