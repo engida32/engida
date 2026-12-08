@@ -91,6 +91,19 @@ describe("page metadata", () => {
       description: "Case study description.",
       path: "/work/bellboy",
     });
+    const article = pageMetadata({
+      title: "Bellboy case study",
+      description: "Case study description.",
+      path: "/work/bellboy/",
+      type: "article",
+      article: {
+        publishedTime: "2026-10-25T00:00:00.000Z",
+        modifiedTime: "2026-11-11T00:00:00.000Z",
+        authors: ["Engida Lishan"],
+        section: "Case studies",
+        tags: ["Next.js", "React"],
+      },
+    });
 
     expect(home.openGraph).toMatchObject({
       type: "profile",
@@ -121,6 +134,16 @@ describe("page metadata", () => {
       locale: "en",
       url: "https://engida.devs.et/work/bellboy/",
     });
+    expect(article.openGraph).toMatchObject({
+      type: "article",
+      url: "https://engida.devs.et/work/bellboy/",
+      publishedTime: "2026-10-25T00:00:00.000Z",
+      modifiedTime: "2026-11-11T00:00:00.000Z",
+      authors: ["Engida Lishan"],
+      section: "Case studies",
+      tags: ["Next.js", "React"],
+    });
+    expect(home.openGraph).not.toHaveProperty("publishedTime");
     expect(work.twitter).toMatchObject({
       card: "summary_large_image",
       creator: "@morganfreak32",

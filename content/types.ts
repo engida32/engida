@@ -52,10 +52,16 @@ export type CaseStudyScreenshot = {
   caption: string;
 };
 
+export type CaseStudyDates = {
+  published: string;
+  modified: string;
+};
+
 export type CaseStudy = {
   slug: string;
   title: string;
   year: string;
+  dates: CaseStudyDates;
   role: string;
   status: string;
   summary: string;

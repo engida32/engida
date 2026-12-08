@@ -29,7 +29,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     ...caseStudies.map((study) => ({
       url: absoluteUrl(`/work/${study.slug}/`),
-      lastModified,
+      lastModified: new Date(study.dates.modified),
       changeFrequency: "yearly" as const,
       priority: 0.8,
     })),

@@ -3,6 +3,10 @@ import type { CaseStudy } from "@/content/types";
 export const caseStudies: CaseStudy[] = [
   {
     slug: "turing-agent-platform",
+    dates: {
+      published: "2026-10-25T00:00:00.000Z",
+      modified: "2026-12-08T00:00:00.000Z",
+    },
     title: "Turing agent evaluation platform",
     year: "Present",
     role: "Full-stack and AI engineering",
@@ -74,6 +78,10 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     slug: "bellboy",
+    dates: {
+      published: "2026-10-25T00:00:00.000Z",
+      modified: "2026-11-11T00:00:00.000Z",
+    },
     title: "Bellboy",
     year: "2024",
     role: "Front end and admin",
@@ -115,6 +123,10 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     slug: "che",
+    dates: {
+      published: "2026-10-25T00:00:00.000Z",
+      modified: "2026-12-08T00:00:00.000Z",
+    },
     title: "Che",
     year: "2021-2022",
     role: "Full-Stack Developer",
@@ -181,6 +193,10 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     slug: "sewasew",
+    dates: {
+      published: "2026-10-25T00:00:00.000Z",
+      modified: "2026-11-11T00:00:00.000Z",
+    },
     title: "Sewasew",
     year: "2019-2020",
     role: "Front-end developer",
@@ -250,6 +266,10 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     slug: "ride-plus",
+    dates: {
+      published: "2026-10-25T00:00:00.000Z",
+      modified: "2026-11-11T00:00:00.000Z",
+    },
     title: "Ride Plus",
     year: "2019-2020",
     role: "Front-end developer",
@@ -307,6 +327,10 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     slug: "serpentine",
+    dates: {
+      published: "2026-10-25T00:00:00.000Z",
+      modified: "2026-11-11T00:00:00.000Z",
+    },
     title: "Serpentine Arcade",
     year: "2026",
     role: "Design and build",
@@ -360,6 +384,10 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     slug: "vector-search-studio",
+    dates: {
+      published: "2026-10-25T00:00:00.000Z",
+      modified: "2026-10-28T00:00:00.000Z",
+    },
     title: "Vector Search Studio",
     year: "2026",
     role: "Design and build",
@@ -393,6 +421,10 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     slug: "signal-engine",
+    dates: {
+      published: "2026-10-25T00:00:00.000Z",
+      modified: "2026-11-11T00:00:00.000Z",
+    },
     title: "Real-time signal engine",
     year: "2026",
     role: "Design and build",

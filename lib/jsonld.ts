@@ -65,8 +65,8 @@ function profilePageNode(path: string, name: string) {
   };
 }
 
-function workNode(study: CaseStudy) {
-  const node = {
+function workSummaryNode(study: CaseStudy) {
+  return {
     "@type": "CreativeWork",
     name: study.title,
     description: study.summary,
@@ -74,8 +74,26 @@ function workNode(study: CaseStudy) {
     creator: { "@id": personId },
     keywords: study.stack.join(", "),
     isPartOf: { "@id": siteId },
-    datePublished: siteMeta.caseStudyPublished,
-    dateModified: siteMeta.contentUpdated,
+  };
+}
+
+function articleNode(study: CaseStudy) {
+  const url = absoluteUrl(`/work/${study.slug}/`);
+  const node = {
+    "@type": "Article",
+    "@id": `${url}#article`,
+    headline: study.title,
+    name: study.title,
+    description: study.summary,
+    url,
+    mainEntityOfPage: { "@type": "WebPage", "@id": url },
+    author: { "@id": personId },
+    publisher: { "@id": personId },
+    articleSection: "Case studies",
+    keywords: study.stack.join(", "),
+    isPartOf: { "@id": siteId },
+    datePublished: study.dates.published,
+    dateModified: study.dates.modified,
   };
 
   if (!study.hero) return node;
@@ -127,7 +145,7 @@ export function homeJsonLd() {
       personNode(),
       websiteNode(),
       profilePageNode("/", profile.seoTitle),
-      ...caseStudies.map(workNode),
+      ...caseStudies.map(workSummaryNode),
     ],
   };
 }
@@ -157,6 +175,6 @@ export function cvJsonLd() {
 export function caseStudyJsonLd(study: CaseStudy) {
   return {
     "@context": "https://schema.org",
-    "@graph": [personNode(), websiteNode(), breadcrumbNode(study), workNode(study)],
+    "@graph": [personNode(), websiteNode(), breadcrumbNode(study), articleNode(study)],
   };
 }

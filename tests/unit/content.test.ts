@@ -198,8 +198,48 @@ describe("content integrity", () => {
   });
 
   it("keeps the visible role line aligned with the search title", () => {
+    expect(profile.jobTitle).toBe("Full-Stack & AI Engineer");
     expect(profile.seoTitle).toContain("Full-Stack & AI Engineer");
     expect(profile.supporting).toContain("Full-Stack & AI Engineer");
+  });
+
+  it("pins per-case-study publication and modification dates", () => {
+    expect(
+      Object.fromEntries(caseStudies.map((study) => [study.slug, study.dates])),
+    ).toEqual({
+      "turing-agent-platform": {
+        published: "2026-10-25T00:00:00.000Z",
+        modified: "2026-12-08T00:00:00.000Z",
+      },
+      bellboy: {
+        published: "2026-10-25T00:00:00.000Z",
+        modified: "2026-11-11T00:00:00.000Z",
+      },
+      che: {
+        published: "2026-10-25T00:00:00.000Z",
+        modified: "2026-12-08T00:00:00.000Z",
+      },
+      sewasew: {
+        published: "2026-10-25T00:00:00.000Z",
+        modified: "2026-11-11T00:00:00.000Z",
+      },
+      "ride-plus": {
+        published: "2026-10-25T00:00:00.000Z",
+        modified: "2026-11-11T00:00:00.000Z",
+      },
+      serpentine: {
+        published: "2026-10-25T00:00:00.000Z",
+        modified: "2026-11-11T00:00:00.000Z",
+      },
+      "vector-search-studio": {
+        published: "2026-10-25T00:00:00.000Z",
+        modified: "2026-10-28T00:00:00.000Z",
+      },
+      "signal-engine": {
+        published: "2026-10-25T00:00:00.000Z",
+        modified: "2026-11-11T00:00:00.000Z",
+      },
+    });
   });
 
   it("keeps the honest signal-engine result", () => {

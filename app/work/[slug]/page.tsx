@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { CaseStudyPage } from "@/components/site/CaseStudyPage";
 import { JsonLd } from "@/components/site/JsonLd";
 import { caseStudies, caseStudyBySlug } from "@/content/case-studies";
+import { profile } from "@/content/profile";
 import { caseStudyJsonLd } from "@/lib/jsonld";
 import { pageMetadata } from "@/lib/seo";
 
@@ -23,6 +24,13 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
     description: study.summary,
     path: `/work/${study.slug}/`,
     type: "article",
+    article: {
+      publishedTime: study.dates.published,
+      modifiedTime: study.dates.modified,
+      authors: [profile.name],
+      section: "Case studies",
+      tags: study.stack,
+    },
   });
 }
 
