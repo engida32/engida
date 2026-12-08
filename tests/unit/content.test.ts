@@ -197,6 +197,11 @@ describe("content integrity", () => {
     expect(all).toMatch(/Tailwind CSS/);
   });
 
+  it("keeps the visible role line aligned with the search title", () => {
+    expect(profile.seoTitle).toContain("Full-Stack & AI Engineer");
+    expect(profile.supporting).toContain("Full-Stack & AI Engineer");
+  });
+
   it("keeps the honest signal-engine result", () => {
     const signal = caseStudyBySlug("signal-engine");
     expect(signal?.result).toContain("48 to 50%");
