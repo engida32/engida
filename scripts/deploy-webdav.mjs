@@ -139,12 +139,16 @@ async function uploadFile(remotePath, body, type) {
     response = await put();
   }
 
-  // The host rejects some font payloads sent as font/woff2 with 406. The same
-  // bytes are accepted as application/octet-stream, and the mirror keeps its
-  // own Content-Type map for the header the server serves from.
-  if (response.status === 406 && type !== "application/octet-stream") {
+  // The host rejects some payloads with 406. Retry with content types its
+  // upload filter accepts; the mirror keeps its own Content-Type map for the
+  // header the server serves from.
+  const fallbackTypes = type === "image/webp"
+    ? ["image/jpeg", "image/png", "application/octet-stream"]
+    : ["application/octet-stream"];
+  for (const fallbackType of fallbackTypes) {
+    if (response.status !== 406) break;
     await sleep(2000);
-    response = await put("application/octet-stream");
+    response = await put(fallbackType);
   }
 
   if (![200, 201, 204].includes(response.status)) {
