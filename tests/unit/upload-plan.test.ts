@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   describeFailure,
+  isFtpAsset,
   isImmutableAsset,
   retainedPaths,
   shouldSkipUpload,
@@ -12,6 +13,13 @@ describe("upload plan", () => {
     expect(isImmutableAsset("/_next/static/media/font.woff2")).toBe(true);
     expect(isImmutableAsset("/cv/engida-lishan-cv.pdf")).toBe(false);
     expect(isImmutableAsset("/index.html")).toBe(false);
+  });
+
+  it("routes WebP assets to FTPS", () => {
+    expect(isFtpAsset("/images/engida-lishan-avatar-160.webp")).toBe(true);
+    expect(isFtpAsset("/_next/static/media/hero.webp")).toBe(true);
+    expect(isFtpAsset("/images/engida-lishan-avatar-160.png")).toBe(false);
+    expect(isFtpAsset("/index.html")).toBe(false);
   });
 
   it("skips an immutable asset listed in the previous manifest", () => {
