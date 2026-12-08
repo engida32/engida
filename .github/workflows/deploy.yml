@@ -74,12 +74,13 @@ jobs:
           WEBDAV_USER: ${{ secrets.WEBDAV_USER }}
           WEBDAV_PASSWORD: ${{ secrets.WEBDAV_PASSWORD }}
         run: node scripts/deploy-webdav.mjs
-      - name: Upload .htaccess via FTPS
+      - name: Upload WebP assets and .htaccess via FTPS
         env:
           FTP_URL: ${{ vars.FTP_URL }}
           FTP_USER: ${{ secrets.WEBDAV_USER }}
           FTP_PASSWORD: ${{ secrets.WEBDAV_PASSWORD }}
         run: |
+          set -euo pipefail
           if [ -z "$FTP_URL" ] || [ -z "$FTP_USER" ] || [ -z "$FTP_PASSWORD" ]; then
             echo "FTP_URL, WEBDAV_USER, and WEBDAV_PASSWORD must be configured" >&2
             exit 1
@@ -87,6 +88,12 @@ jobs:
           NETRC="$(mktemp)"
           trap 'rm -f "$NETRC"' EXIT
           node -e 'const fs=require("fs"); const u=new URL(process.env.FTP_URL); fs.writeFileSync(process.argv[1], `machine ${u.hostname}\nlogin ${process.env.FTP_USER}\npassword ${process.env.FTP_PASSWORD}\n`, {mode:0o600});' "$NETRC"
-          curl --fail --silent --show-error --netrc-file "$NETRC" --ssl-reqd --ftp-pasv --retry 3 --retry-delay 2 -T deploy/webdav/.htaccess "${FTP_URL%/}/.htaccess"
+          # WebDAV rejects WebP PUTs with 406; upload those and .htaccess over FTPS.
+          curl --fail --silent --show-error --netrc-file "$NETRC" --ssl-reqd --ftp-pasv --ftp-create-dirs --retry 3 --retry-delay 2 -T deploy/webdav/.htaccess "${FTP_URL%/}/.htaccess"
+          find out -type f -name '*.webp' -print0 | while IFS= read -r -d '' file; do
+            remote="${file#out/}"
+            echo "Uploading $remote via FTPS"
+            curl --fail --silent --show-error --netrc-file "$NETRC" --ssl-reqd --ftp-pasv --ftp-create-dirs --retry 3 --retry-delay 2 -T "$file" "${FTP_URL%/}/$remote"
+          done
       - name: Verify primary domain
         run: node scripts/verify-deploy.mjs "https://engida.devs.et" --headers
