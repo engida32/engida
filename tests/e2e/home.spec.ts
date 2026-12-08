@@ -134,7 +134,7 @@ test("desktop uses a two-column grid with a sticky profile rail", async ({ page 
   await expect(page.locator('aside[aria-label="Quick facts"]')).toHaveCount(0);
   const rail = page.locator("[data-profile-rail]");
   await expect(rail).toBeVisible();
-  await expect(rail).toContainText("Available");
+  await expect(rail).not.toContainText("Available");
 
   const grid = await page.locator(".site-layout").evaluate((element) =>
     getComputedStyle(element).gridTemplateColumns,
@@ -157,21 +157,23 @@ test("desktop uses a two-column grid with a sticky profile rail", async ({ page 
   expect(stuckTop).toBeLessThanOrEqual(34);
 });
 
-test("mobile stacks hero, work, experience, about, then rail", async ({ page }) => {
+test("mobile stacks hero, rail, work, experience, then about", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize({ width: 375, height: 844 });
   await page.goto("/");
 
   await expect(page.locator(".site-header")).toHaveCSS("position", "sticky");
+  const hero = page.locator(".site-layout-hero");
   const rail = page.locator("[data-profile-rail]");
+  const work = page.locator("#work");
+  const experience = page.locator("#experience");
+  const about = page.locator("#about");
   await expect(rail).toHaveCSS("position", "static");
 
-  const about = page.locator("#about");
-  await expectDocumentOrder(about, rail);
-
-  const workLabel = await page.locator("#work-label").boundingBox();
-  expect(workLabel).not.toBeNull();
-  expect(workLabel!.y).toBeLessThan(844);
+  await expectDocumentOrder(hero, rail);
+  await expectDocumentOrder(rail, work);
+  await expectDocumentOrder(work, experience);
+  await expectDocumentOrder(experience, about);
 
   const viewWork = page.getByRole("link", { name: "View selected work" });
   const email = page.getByRole("link", { name: "Email me" });

@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { about } from "@/content/about";
 import { caseStudies, caseStudyBySlug } from "@/content/case-studies";
 import { clients } from "@/content/clients";
+import { cv } from "@/content/cv";
 import { experience } from "@/content/experience";
 import { platforms } from "@/content/platforms";
 import { profile } from "@/content/profile";
@@ -143,6 +144,32 @@ describe("content integrity", () => {
     }
   });
 
+  it("publishes the supplied profile images from provenance and disk", () => {
+    const provenance = readFileSync("PROVENANCE.md", "utf8");
+    const sourceImages = [
+      profile.images.portrait,
+      profile.images.portraitJpg,
+      profile.images.avatar,
+      profile.images.og,
+      profile.images.ogWebp,
+    ];
+    const variants = [
+      "/images/engida-lishan-profile-480.webp",
+      "/images/engida-lishan-profile-720.webp",
+      "/images/engida-lishan-profile-960.webp",
+      "/images/engida-lishan-avatar-160.webp",
+      "/images/engida-lishan-avatar-320.webp",
+    ];
+
+    for (const src of sourceImages) {
+      expect(existsSync(`public${src}`), src).toBe(true);
+      expect(provenance, src).toContain(src);
+    }
+    for (const src of variants) {
+      expect(existsSync(`public${src}`), src).toBe(true);
+    }
+  });
+
   it("keeps unsupported and private-source claims out", () => {
     const all = JSON.stringify({ clients, projects, caseStudies });
     const provenance = readFileSync("PROVENANCE.md", "utf8");
@@ -154,6 +181,20 @@ describe("content integrity", () => {
     expect(provenance).toContain("https://github.com/engida32/vector-search-studio");
     expect(provenance).not.toContain("Private project repository, README.md at 720ceb3");
     expect(vector?.sourceUrl).toBe("https://github.com/engida32/vector-search-studio");
+  });
+
+  it("keeps the Paismo scope to supported experience", () => {
+    const paismo = projects.find((project) => project.title === "Paismo");
+    expect(paismo?.description).not.toMatch(/onboarding/i);
+    expect(paismo?.description).toMatch(/payroll/i);
+  });
+
+  it("uses Present for current roles and the Tailwind CSS brand", () => {
+    expect(caseStudyBySlug("turing-agent-platform")?.year).toBe("Present");
+    expect(platforms[0]?.year).toBe("Present");
+    const all = JSON.stringify({ projects, clients, caseStudies, cv });
+    expect(all).not.toMatch(/TailwindCSS/);
+    expect(all).toMatch(/Tailwind CSS/);
   });
 
   it("keeps the honest signal-engine result", () => {
@@ -210,6 +251,12 @@ describe("approved content", () => {
 
   it("points cvPath at the sanitized cv", () => {
     expect(profile.cvPath).toBe("/cv/engida-lishan-cv.pdf");
+  });
+
+  it("publishes the CV education and skills without a phone number", () => {
+    expect(cv.education.school).toBe("Adama Science and Technology University");
+    expect(cv.skillGroups.length).toBeGreaterThan(0);
+    expect(JSON.stringify(cv)).not.toMatch(/\+251|932433954/);
   });
 
   it("ships a CV without the phone number", () => {

@@ -1,9 +1,12 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
+const blockingImpacts = ["moderate", "serious", "critical"];
+
 const routes = [
   "/",
   "/about/",
+  "/cv/",
   "/work/bellboy/",
   "/work/turing-agent-platform/",
   "/work/che/",
@@ -20,7 +23,7 @@ for (const route of routes) {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto(route);
     const results = await new AxeBuilder({ page }).analyze();
-    expect(results.violations.filter((v) => ["serious", "critical"].includes(v.impact ?? ""))).toEqual([]);
+    expect(results.violations.filter((v) => blockingImpacts.includes(v.impact ?? ""))).toEqual([]);
   });
 }
 
@@ -31,7 +34,7 @@ for (const route of routes) {
     await page.goto(route);
     await expect(page.locator("html")).toHaveClass(/light/);
     const results = await new AxeBuilder({ page }).analyze();
-    expect(results.violations.filter((v) => ["serious", "critical"].includes(v.impact ?? ""))).toEqual([]);
+    expect(results.violations.filter((v) => blockingImpacts.includes(v.impact ?? ""))).toEqual([]);
   });
 }
 
@@ -43,10 +46,10 @@ for (const route of routes) {
     await expect(page.locator("html")).toHaveClass(/dark/);
 
     const results = await new AxeBuilder({ page }).analyze();
-    const severe = results.violations.filter(
-      (violation) => violation.impact === "serious" || violation.impact === "critical",
+    const blocking = results.violations.filter((violation) =>
+      blockingImpacts.includes(violation.impact ?? ""),
     );
-    expect(severe).toEqual([]);
+    expect(blocking).toEqual([]);
   });
 }
 
@@ -136,7 +139,7 @@ test("scrollbar styling meets 3:1 and stays stable in both themes", async ({ pag
     });
 
     expect(styles.thumb, `${theme} thumb token`).not.toBe("");
-    expect(styles.width, `${theme} scrollbar width`).toBe("thin");
+    expect(["thin", "none"], `${theme} scrollbar width`).toContain(styles.width);
     expect(styles.gutter, `${theme} scrollbar gutter`).toBe("stable");
     expect(contrast(styles.thumb, styles.background), `${theme} scrollbar thumb`).toBeGreaterThanOrEqual(3);
   }

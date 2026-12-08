@@ -9,6 +9,18 @@ export function shouldSkipUpload(remotePath, previousManifest) {
   return isImmutableAsset(remotePath) && previousManifest.includes(remotePath);
 }
 
+export function retainedPaths(previousManifest, failedPaths) {
+  return failedPaths.filter(
+    (remotePath) => isImmutableAsset(remotePath) && previousManifest.includes(remotePath),
+  );
+}
+
+export function stalePaths(previousManifest, uploaded, retained) {
+  return previousManifest.filter(
+    (remotePath) => !uploaded.has(remotePath) && !retained.has(remotePath),
+  );
+}
+
 export function describeFailure(label, response) {
   const detail = response.body
     ?.toString("utf8")

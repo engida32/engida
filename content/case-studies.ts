@@ -4,7 +4,7 @@ export const caseStudies: CaseStudy[] = [
   {
     slug: "turing-agent-platform",
     title: "Turing agent evaluation platform",
-    year: "2024-now",
+    year: "Present",
     role: "Full-stack and AI engineering",
     status: "Turing, internal",
     summary:
@@ -126,7 +126,7 @@ export const caseStudies: CaseStudy[] = [
       "Next.js",
       "TypeScript",
       "Redux",
-      "TailwindCSS",
+      "Tailwind CSS",
       "Node.js APIs",
       "PostgreSQL",
       "AWS",
@@ -141,7 +141,7 @@ export const caseStudies: CaseStudy[] = [
       "A B2B commerce platform serving 500+ retailers and merchants needed a front end that stayed fast as catalog and order data grew.",
     ],
     build: [
-      "Built the storefront in Next.js, TypeScript, Redux, and TailwindCSS, with a modular structure for shared commerce screens.",
+      "Built the storefront in Next.js, TypeScript, Redux, and Tailwind CSS, with a modular structure for shared commerce screens.",
       "Used server rendering and live data updates to keep catalog and order data current.",
       "Connected the storefront to Node.js and PostgreSQL APIs.",
       "Automated the AWS release path, cutting release cycles by 50%.",

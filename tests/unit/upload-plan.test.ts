@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
   describeFailure,
   isImmutableAsset,
+  retainedPaths,
   shouldSkipUpload,
+  stalePaths,
 } from "../../scripts/upload-plan.mjs";
 
 describe("upload plan", () => {
@@ -29,6 +31,26 @@ describe("upload plan", () => {
     expect(shouldSkipUpload("/index.html", manifest)).toBe(false);
     expect(shouldSkipUpload("/cv/engida-lishan-cv.pdf", manifest)).toBe(false);
     expect(shouldSkipUpload("/engida-manifest.json", manifest)).toBe(false);
+  });
+
+  it("retains only failed immutable assets that were already published", () => {
+    const previous = ["/_next/static/chunks/old.js", "/index.html"];
+
+    expect(
+      retainedPaths(previous, [
+        "/_next/static/chunks/old.js",
+        "/_next/static/chunks/new.js",
+        "/index.html",
+      ]),
+    ).toEqual(["/_next/static/chunks/old.js"]);
+  });
+
+  it("keeps a previously published asset when its replacement failed", () => {
+    const previous = ["/_next/static/chunks/old.js", "/index.html", "/cv/engida-lishan-cv.pdf"];
+    const uploaded = new Set(["/index.html"]);
+    const retained = new Set(["/_next/static/chunks/old.js"]);
+
+    expect(stalePaths(previous, uploaded, retained)).toEqual(["/cv/engida-lishan-cv.pdf"]);
   });
 
   it("includes the server message in a failure", () => {

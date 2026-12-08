@@ -41,7 +41,9 @@ describe("site URL", () => {
 
   it("keeps file URLs free of a forced trailing slash", () => {
     vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://engida.devs.et");
-    expect(absoluteUrl("/og.png")).toBe("https://engida.devs.et/og.png");
+    expect(absoluteUrl("/images/engida-lishan-og-1200x630.jpg")).toBe(
+      "https://engida.devs.et/images/engida-lishan-og-1200x630.jpg",
+    );
   });
 });
 
@@ -79,7 +81,7 @@ describe("page metadata", () => {
     vi.stubEnv("NEXT_PUBLIC_ALLOW_INDEXING", "true");
 
     const home = pageMetadata({
-      title: "Engida Lishan | Full-stack engineer",
+      title: "Engida Lishan | Full-Stack & AI Engineer",
       description: "Home description.",
       path: "/",
       type: "profile",
@@ -90,7 +92,27 @@ describe("page metadata", () => {
       path: "/work/bellboy",
     });
 
-    expect(home.openGraph).toMatchObject({ type: "profile", locale: "en" });
+    expect(home.openGraph).toMatchObject({
+      type: "profile",
+      locale: "en",
+      images: [
+        {
+          url: "https://engida.devs.et/images/engida-lishan-og-1200x630.jpg",
+          width: 1200,
+          height: 630,
+        },
+      ],
+    });
+    expect(home.twitter).toMatchObject({
+      site: "@morganfreak32",
+      creator: "@morganfreak32",
+      images: [
+        {
+          url: "https://engida.devs.et/images/engida-lishan-og-1200x630.jpg",
+          alt: "Engida Lishan, Full-Stack Software Engineer and AI Systems Engineer",
+        },
+      ],
+    });
     expect(work.alternates?.canonical).toBe(
       "https://engida.devs.et/work/bellboy/",
     );

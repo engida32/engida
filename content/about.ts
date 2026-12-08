@@ -25,7 +25,7 @@ export const about = {
     },
   ],
   now: {
-    date: "November 2026",
+    date: "December 2026",
     paragraphs: [
       "I'm looking for a senior full-stack, AI engineering, or AI platform role, remote or in Addis Ababa.",
       "I do my best work on products that combine a real interface with AI features that have to work outside a demo.",

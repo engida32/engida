@@ -41,8 +41,8 @@ export const projects: WorkItem[] = [
     title: "Paismo",
     year: "2023-2024",
     description:
-      "HR and payroll platform for onboarding, payroll, and team management. Built with Next.js and TypeScript, including payroll processing, onboarding workflows, and benefits administration.",
-    stack: ["Next.js", "TypeScript", "TailwindCSS", "MongoDB", "Stripe"],
+      "HR and payroll platform covering people, time, leave, payroll, and recruitment. Built with Next.js and TypeScript, including payroll processing, tax filing, employee self-service, and benefits administration.",
+    stack: ["Next.js", "TypeScript", "Tailwind CSS", "MongoDB", "Stripe"],
     liveUrl: "https://paismo.com",
   },
   {

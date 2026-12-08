@@ -3,7 +3,6 @@ import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "404: command not found",
-  robots: { index: false, follow: false },
   alternates: { canonical: "/404/" },
 };
 

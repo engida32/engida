@@ -5,6 +5,7 @@ import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { BackToTop } from "@/components/site/BackToTop";
 import { HashScroll } from "@/components/site/HashScroll";
+import { profile } from "@/content/profile";
 import { absoluteUrl, allowIndexing, siteUrl } from "@/lib/site";
 import "./globals.css";
 
@@ -30,34 +31,44 @@ const bingVerification = process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION;
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
   title: {
-    default: "Engida Lishan | Full-stack engineer",
-    template: "%s | Engida Lishan",
+    default: profile.seoTitle,
+    template: `%s | ${profile.name}`,
   },
-  description:
-    "Full-stack engineer in Addis Ababa building commerce, fintech, and AI products with Next.js, Python, and Postgres/pgvector.",
+  description: profile.seoDescription,
+  authors: [{ name: profile.name, url: absoluteUrl("/") }],
+  creator: profile.name,
   alternates: { canonical: absoluteUrl("/") },
   openGraph: {
     type: "profile",
     url: absoluteUrl("/"),
-    siteName: "Engida Lishan",
+    siteName: profile.name,
     locale: "en",
-    title: "Engida Lishan | Full-stack engineer",
-    description:
-      "Full-stack engineer in Addis Ababa building commerce, fintech, and AI products with Next.js, Python, and Postgres/pgvector.",
-    images: [{ url: absoluteUrl("/og.png"), width: 1200, height: 630, alt: "Engida Lishan, full-stack engineer" }],
+    title: profile.seoTitle,
+    description: profile.seoDescriptionShort,
+    images: [
+      {
+        url: absoluteUrl(profile.images.og),
+        width: profile.imageSize.ogWidth,
+        height: profile.imageSize.ogHeight,
+        alt: profile.ogAlt,
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     creator: "@morganfreak32",
-    title: "Engida Lishan | Full-stack engineer",
-    description:
-      "Full-stack engineer in Addis Ababa building commerce, fintech, and AI products with Next.js, Python, and Postgres/pgvector.",
-    images: [absoluteUrl("/og.png")],
+    site: "@morganfreak32",
+    title: profile.seoTitle,
+    description: profile.seoDescriptionShort,
+    images: [{ url: absoluteUrl(profile.images.og), alt: profile.ogAlt }],
   },
   robots: allowIndexing() ? undefined : { index: false, follow: false },
   icons: {
-    icon: [{ url: absoluteUrl("/favicon.png"), type: "image/png" }],
-    shortcut: absoluteUrl("/favicon.png"),
+    icon: [
+      { url: absoluteUrl("/favicon.ico"), type: "image/x-icon" },
+      { url: absoluteUrl("/favicon.png"), type: "image/png", sizes: "512x512" },
+    ],
+    shortcut: absoluteUrl("/favicon.ico"),
     apple: absoluteUrl("/favicon.png"),
   },
   verification: {

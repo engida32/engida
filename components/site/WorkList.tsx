@@ -53,10 +53,12 @@ function ExternalAction({
 function WorkRow({
   item,
   featured,
+  previewOpen,
   onPreview,
 }: {
   item: WorkItem;
   featured: boolean;
+  previewOpen: boolean;
   onPreview: (slug: string, trigger: HTMLAnchorElement) => void;
 }) {
   const caseSlug = item.caseStudySlug;
@@ -97,6 +99,7 @@ function WorkRow({
                 data-work-title
                 data-case-slug={caseSlug}
                 aria-haspopup="dialog"
+                aria-expanded={previewOpen}
                 onClick={(event) => {
                   if (
                     event.button !== 0 ||
@@ -273,7 +276,13 @@ export function WorkList({ items }: { items: WorkItem[] }) {
         </h3>
         <ul data-stagger="work" className="divide-y divide-site-border border-t border-site-border">
           {featured.map((item) => (
-            <WorkRow key={item.title} item={item} featured onPreview={openPreview} />
+            <WorkRow
+              key={item.title}
+              item={item}
+              featured
+              previewOpen={activeSlug === item.caseStudySlug}
+              onPreview={openPreview}
+            />
           ))}
         </ul>
       </div>
@@ -284,7 +293,13 @@ export function WorkList({ items }: { items: WorkItem[] }) {
         </h3>
         <ul data-stagger="work" className="divide-y divide-site-border border-t border-site-border">
           {more.map((item) => (
-            <WorkRow key={item.title} item={item} featured={false} onPreview={openPreview} />
+            <WorkRow
+              key={item.title}
+              item={item}
+              featured={false}
+              previewOpen={activeSlug === item.caseStudySlug}
+              onPreview={openPreview}
+            />
           ))}
         </ul>
       </div>

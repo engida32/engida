@@ -1,7 +1,7 @@
 import { readdir, readFile } from "node:fs/promises";
 import { extname } from "node:path";
 import { request as httpsRequest } from "node:https";
-import { describeFailure, isImmutableAsset, shouldSkipUpload } from "./upload-plan.mjs";
+import { describeFailure, isImmutableAsset, retainedPaths, shouldSkipUpload, stalePaths } from "./upload-plan.mjs";
 
 const baseUrl = (process.env.WEBDAV_URL || "").replace(/\/+$/, "");
 const username = process.env.WEBDAV_USER || "";
@@ -215,6 +215,7 @@ for (const directory of directories) {
 
 const previousManifest = await readPreviousManifest();
 const uploaded = new Set();
+const failedImmutable = [];
 const failures = [];
 for (const file of localFiles) {
   const body = await readFile(file.absolutePath);
@@ -230,11 +231,14 @@ for (const file of localFiles) {
     uploaded.add(file.remotePath);
   } catch (error) {
     if (!isImmutableAsset(file.remotePath)) throw error;
+    failedImmutable.push(file.remotePath);
     failures.push(error instanceof Error ? error.message : String(error));
   }
 }
 
-const stale = previousManifest.filter((remotePath) => !uploaded.has(remotePath) && !isProtected(remotePath));
+// Keep previously published copies so stale cleanup cannot delete a working asset.
+const retained = new Set(retainedPaths(previousManifest, failedImmutable));
+const stale = stalePaths(previousManifest, uploaded, retained).filter((remotePath) => !isProtected(remotePath));
 
 for (const remotePath of stale) {
   const response = await withRetry(`DELETE ${remotePath}`, () => request("DELETE", remotePath));
@@ -243,7 +247,7 @@ for (const remotePath of stale) {
   }
 }
 
-const manifest = [...uploaded].sort();
+const manifest = [...new Set([...uploaded, ...retained])].sort();
 const manifestBody = Buffer.from(`${JSON.stringify(manifest, null, 2)}\n`);
 await uploadFile(manifestPath, manifestBody, "application/json; charset=utf-8");
 
@@ -252,5 +256,8 @@ console.log(`Uploaded ${localFiles.length} files, removed ${stale.length} stale 
 if (failures.length > 0) {
   console.error(`${failures.length} immutable asset(s) could not be uploaded:`);
   for (const failure of failures) console.error(`- ${failure}`);
+  if (retained.size > 0) {
+    console.error(`Kept ${retained.size} previously published immutable asset(s) in the manifest.`);
+  }
   process.exitCode = 1;
 }

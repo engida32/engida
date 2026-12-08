@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 const workflow = readFileSync(".github/workflows/deploy.yml", "utf8");
+const htaccess = readFileSync("deploy/webdav/.htaccess", "utf8");
 const packageJson = JSON.parse(readFileSync("package.json", "utf8")) as {
   scripts: Record<string, string>;
 };
@@ -18,12 +19,18 @@ describe("deployment pipeline", () => {
     expect(packageJson.scripts["build:test"]).toBeUndefined();
     expect(packageJson.scripts["build:staging"]).toBeUndefined();
     expect(packageJson.scripts["test:build"]).toBe(
-      "vitest run --config vitest.build.config.ts",
+      "vitest run --config vitest.build.config.mts",
     );
+    expect(packageJson.scripts["build:basepath"]).toBe(
+      "rm -rf out && NEXT_PUBLIC_BASE_PATH=/engida NEXT_PUBLIC_SITE_URL=https://engida.devs.et NEXT_PUBLIC_ALLOW_INDEXING=true next build",
+    );
+    expect(packageJson.scripts["verify:basepath"]).toBe("node scripts/verify-basepath.mjs");
     expect(packageJson.scripts.check).toBe(
-      "npm run lint && npm run typecheck && npm run test && npm run build:prod && npm run test:build && npm run test:e2e",
+      "npm run lint && npm run typecheck && npm run test && npm run build:basepath && npm run verify:basepath && npm run build:prod && npm run test:build && npm run test:e2e",
     );
     expect(workflow).not.toContain("npm run build:test");
+    expect(indexOf("npm run build:basepath")).toBeLessThan(indexOf("npm run verify:basepath"));
+    expect(indexOf("npm run verify:basepath")).toBeLessThan(indexOf("npm run build:prod"));
     expect(indexOf("npm run build:prod")).toBeLessThan(indexOf("npm run test:build"));
     expect(indexOf("npm run test:build")).toBeLessThan(indexOf("npm run test:e2e"));
   });
@@ -38,6 +45,8 @@ describe("deployment pipeline", () => {
 
   it("checks out repository files used by the deploy job", () => {
     const deployJob = workflow.slice(indexOf("\n  deploy:"));
+    expect(deployJob).toContain("permissions:");
+    expect(deployJob).toContain("contents: read");
     expect(deployJob).toContain("actions/checkout@");
   });
 
@@ -50,14 +59,21 @@ describe("deployment pipeline", () => {
     );
   });
 
+  it("ships web-server rules without cPanel PHP settings", () => {
+    expect(htaccess).not.toMatch(/cPanel|php_value|php_flag|lsapi_module/);
+    expect(htaccess).toContain("Options -Indexes");
+    expect(htaccess).toContain("ErrorDocument 404 /404.html");
+  });
+
   it("deploys Pages before WebDAV and verifies the public domains", () => {
     expect(indexOf("actions/deploy-pages@")).toBeLessThan(indexOf("node scripts/deploy-webdav.mjs"));
     expect(indexOf("node scripts/deploy-webdav.mjs")).toBeLessThan(
       indexOf("deploy/webdav/.htaccess"),
     );
     expect(indexOf("deploy/webdav/.htaccess")).toBeLessThan(
-      indexOf('node scripts/verify-deploy.mjs "https://engida.devs.et"'),
+      indexOf('node scripts/verify-deploy.mjs "https://engida.devs.et" --headers'),
     );
     expect(workflow).toContain("Verify GitHub Pages backup");
+    expect(workflow).toContain('node scripts/verify-deploy.mjs "$DEPLOY_URL"');
   });
 });

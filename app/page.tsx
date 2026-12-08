@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { ArrowRight } from "lucide-react";
 import { ExperienceList } from "@/components/site/ExperienceList";
 import { JsonLd } from "@/components/site/JsonLd";
@@ -10,7 +11,18 @@ import { experience } from "@/content/experience";
 import { profile } from "@/content/profile";
 import { workItems } from "@/content/work";
 import { homeJsonLd } from "@/lib/jsonld";
+import { pageMetadata } from "@/lib/seo";
 import { basePath } from "@/lib/site";
+
+export const metadata: Metadata = pageMetadata({
+  title: profile.seoTitle,
+  description: profile.seoDescription,
+  path: "/",
+  type: "profile",
+  absoluteTitle: true,
+});
+
+const headlineParts = profile.headline.split(/(full-stack|AI-enabled)/);
 
 export default function HomePage() {
   return (
@@ -19,11 +31,19 @@ export default function HomePage() {
       <div className="site-layout">
         <div className="site-layout-hero">
           <section className="section hero-section">
-            <div data-hero-grid>
+            <div className="hero-copy">
               <h1>
-                <span className="hero-eyebrow">{profile.name}</span>
-                <span className="sr-only">. </span>
-                <span className="hero-headline">{profile.headline}</span>
+                <span className="hero-headline">
+                  {headlineParts.map((part) =>
+                    part === "full-stack" || part === "AI-enabled" ? (
+                      <span key={part} className="hero-headline-nowrap">
+                        {part}
+                      </span>
+                    ) : (
+                      part
+                    ),
+                  )}
+                </span>
               </h1>
               <p className="hero-supporting">{profile.supporting}</p>
               <div className="hero-actions">
@@ -54,6 +74,10 @@ export default function HomePage() {
           </section>
         </div>
 
+        <div className="site-layout-rail">
+          <ProfileRail />
+        </div>
+
         <div className="site-layout-main">
           <Reveal delay={40}>
             <section id="work" aria-labelledby="work-label" className="section work-section">
@@ -81,10 +105,6 @@ export default function HomePage() {
               </a>
             </section>
           </Reveal>
-        </div>
-
-        <div className="site-layout-rail">
-          <ProfileRail />
         </div>
       </div>
     </div>

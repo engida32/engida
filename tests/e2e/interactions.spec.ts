@@ -7,19 +7,24 @@ test("theme toggle switches and persists", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/");
 
-  const toggle = page.getByRole("button", { name: "Toggle color theme" });
+  const toggle = page
+    .getByRole("banner")
+    .getByRole("button", { name: /Switch to (light|dark) theme/ });
   await expect(page.locator("html")).toHaveClass(/dark/);
+  await expect(toggle).toHaveAttribute("aria-label", "Switch to light theme");
   await expect(toggle).toHaveAttribute("aria-pressed", "true");
 
   await toggle.hover();
-  await expect(page.getByRole("tooltip")).toHaveText("Switch to light");
+  await expect(page.getByRole("tooltip")).toHaveText("Switch to light theme");
 
   await toggle.click();
   await expect(page.locator("html")).toHaveClass(/light/);
+  await expect(toggle).toHaveAttribute("aria-label", "Switch to dark theme");
   await expect(toggle).toHaveAttribute("aria-pressed", "false");
 
   await page.reload();
   await expect(page.locator("html")).toHaveClass(/light/);
+  await expect(toggle).toHaveAttribute("aria-label", "Switch to dark theme");
   await expect(toggle).toHaveAttribute("aria-pressed", "false");
 });
 
@@ -72,7 +77,16 @@ test("header hash links finish at the section with a short scroll", async ({ pag
     .click();
 
   await expect.poll(() => page.evaluate(() => window.location.hash)).toBe("#work");
-  await page.waitForTimeout(600);
+  await expect
+    .poll(
+      () =>
+        page.evaluate(() => {
+          const target = document.getElementById("work");
+          return target ? target.getBoundingClientRect().top : Number.POSITIVE_INFINITY;
+        }),
+      { timeout: 5000 },
+    )
+    .toBeLessThan(64);
 
   const result = await page.evaluate(() => {
     const target = document.getElementById("work");
@@ -89,8 +103,10 @@ test("header hash links finish at the section with a short scroll", async ({ pag
   await expect.poll(() => page.evaluate(() => document.activeElement?.id)).toBe("work");
 });
 
-test("copy email announces success in a live region", async ({ page, context }) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+test("copy email announces success in a live region", async ({ page, context, browserName }) => {
+  if (browserName === "chromium") {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  }
   await page.goto("/");
   await page.getByRole("button", { name: "Copy email address" }).click();
   await expect(page.getByRole("status")).toContainText("Copied");
@@ -101,7 +117,9 @@ test("content is visible without JavaScript", async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Engida Lishan");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(
+    "I build full-stack products and AI-enabled systems.",
+  );
   await expect(page.getByText("Bellboy", { exact: true })).toBeVisible();
   await context.close();
 });
