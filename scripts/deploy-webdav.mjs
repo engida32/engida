@@ -1,7 +1,14 @@
 import { readdir, readFile } from "node:fs/promises";
 import { extname } from "node:path";
 import { request as httpsRequest } from "node:https";
-import { describeFailure, isImmutableAsset, retainedPaths, shouldSkipUpload, stalePaths } from "./upload-plan.mjs";
+import {
+  describeFailure,
+  isFtpAsset,
+  isImmutableAsset,
+  retainedPaths,
+  shouldSkipUpload,
+  stalePaths,
+} from "./upload-plan.mjs";
 
 const baseUrl = (process.env.WEBDAV_URL || "").replace(/\/+$/, "");
 const username = process.env.WEBDAV_USER || "";
@@ -139,16 +146,12 @@ async function uploadFile(remotePath, body, type) {
     response = await put();
   }
 
-  // The host rejects some payloads with 406. Retry with content types its
-  // upload filter accepts; the mirror keeps its own Content-Type map for the
-  // header the server serves from.
-  const fallbackTypes = type === "image/webp"
-    ? ["image/jpeg", "image/png", "application/octet-stream"]
-    : ["application/octet-stream"];
-  for (const fallbackType of fallbackTypes) {
-    if (response.status !== 406) break;
+  // The host rejects some font payloads sent as font/woff2 with 406. The same
+  // bytes are accepted as application/octet-stream, and the mirror keeps its
+  // own Content-Type map for the header the server serves from.
+  if (response.status === 406 && type !== "application/octet-stream") {
     await sleep(2000);
-    response = await put(fallbackType);
+    response = await put("application/octet-stream");
   }
 
   if (![200, 201, 204].includes(response.status)) {
@@ -221,18 +224,27 @@ const previousManifest = await readPreviousManifest();
 const uploaded = new Set();
 const failedImmutable = [];
 const failures = [];
+const webpFiles = localFiles.filter(({ remotePath }) => isFtpAsset(remotePath));
+let uploadedCount = 0;
 for (const file of localFiles) {
-  const body = await readFile(file.absolutePath);
-  const type = contentTypes.get(extname(file.remotePath).toLowerCase()) || "application/octet-stream";
-
   if (shouldSkipUpload(file.remotePath, previousManifest)) {
     uploaded.add(file.remotePath);
     continue;
   }
 
+  // The host rejects WebP PUTs with 406, so the workflow uploads them over FTPS.
+  if (isFtpAsset(file.remotePath)) {
+    uploaded.add(file.remotePath);
+    continue;
+  }
+
+  const body = await readFile(file.absolutePath);
+  const type = contentTypes.get(extname(file.remotePath).toLowerCase()) || "application/octet-stream";
+
   try {
     await uploadFile(file.remotePath, body, type);
     uploaded.add(file.remotePath);
+    uploadedCount += 1;
   } catch (error) {
     if (!isImmutableAsset(file.remotePath)) throw error;
     failedImmutable.push(file.remotePath);
@@ -255,7 +267,9 @@ const manifest = [...new Set([...uploaded, ...retained])].sort();
 const manifestBody = Buffer.from(`${JSON.stringify(manifest, null, 2)}\n`);
 await uploadFile(manifestPath, manifestBody, "application/json; charset=utf-8");
 
-console.log(`Uploaded ${localFiles.length} files, removed ${stale.length} stale files, and updated the manifest.`);
+console.log(
+  `Uploaded ${uploadedCount} files, left ${webpFiles.length} WebP files to FTPS, removed ${stale.length} stale files, and updated the manifest.`,
+);
 
 if (failures.length > 0) {
   console.error(`${failures.length} immutable asset(s) could not be uploaded:`);
